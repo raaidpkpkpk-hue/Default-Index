@@ -61,13 +61,14 @@ h3.sub{font-size:16px;margin:12px 0 6px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .tile{display:block;width:100%;text-align:left;padding:0;background:#fff;border:1px solid #dddddd;border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
 .tile:hover{transform:translateY(-3px);border-color:#999999;box-shadow:0 8px 20px rgba(0,0,0,.10)}
-.tile .cover{position:relative;height:92px;display:grid;place-items:center}
-.tile .cover .sym{font-size:44px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
-.tile .cover .count{position:absolute;top:8px;right:8px;background:#ffffff;border:1px solid rgba(0,0,0,.15);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;color:#111}
+.tile .cover{position:relative;height:110px;display:block;overflow:hidden;background:#222}
+.tile .cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.tile:hover .cover img{transform:scale(1.06)}
+.tile .cover .count{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.72);border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;color:#fff}
 .tile .tbody{display:block;padding:9px 11px 11px}
 .tile b{color:#111;font-size:16px;font-weight:700;display:block}
 .tile small{display:block;color:#555;font-size:13px;margin-top:2px;line-height:1.35}
-@media(max-width:640px){.tiles{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}.tile .cover{height:72px}.tile .cover .sym{font-size:34px}}
+@media(max-width:640px){.tiles{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}.tile .cover{height:78px}}
 /* link rows */
 .linkgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:36px}
 .lcard{position:relative;display:block;padding:9px 44px 9px 0;border-bottom:1px solid #eeeeee;color:#111;text-decoration:none}
@@ -1101,11 +1102,11 @@ function renderCat(cat){currentCat=cat;
   var list=allLinks().filter(function(l){return l.cat===cat;});
   document.getElementById("catGrid").innerHTML=list.map(linkCard).join("");
 }
-var CATCARD={"AI":["🤖","#e8e4f5"],"Anime":["🍥","#fde8e8"],"Movies/TV":["🎬","#e6eef7"],"Music":["🎵","#f3e8f7"],"Sports":["🏏","#e4f2e4"],"Games":["🎮","#e8e4f5"],"Streams":["📺","#fdeeda"],"News":["📰","#eceff1"],"Coding":["💻","#e2f0ec"],"Design":["🎨","#fbe8f1"],"Study":["📚","#fff3d6"],"Money":["₹","#e4f2e4"],"Health":["❤️","#fde8e8"],"Travel":["✈️","#e0f0f7"],"Food":["🍔","#fdeeda"],"Shopping":["🛍️","#f3e8f7"],"Social":["💬","#e6eef7"],"Tools":["🛠️","#eceff1"]};
+var CATCARD={"AI":"https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=600&q=80","Anime":"https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=80","Movies/TV":"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=600&q=80","Music":"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=600&q=80","Sports":"https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=600&q=80","Games":"https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=600&q=80","Streams":"https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=600&q=80","News":"https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=600&q=80","Coding":"https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80","Design":"https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=600&q=80","Study":"https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=600&q=80","Money":"https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=600&q=80","Health":"https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=600&q=80","Travel":"https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=600&q=80","Food":"https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80","Shopping":"https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80","Social":"https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80","Tools":"https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=600&q=80"};
 function catCard(c,desc,count,onclick){
-  var m=CATCARD[c]||["★","#f0f0f0"];
+  var img=CATCARD[c]||CATCARD["Tools"];
   return '<button class="tile" onclick="'+onclick+'" aria-label="'+esc(c)+'">'
-  +'<span class="cover" style="background:'+m[1]+'"><span class="sym" aria-hidden="true">'+m[0]+'</span><span class="count">'+count+'</span></span>'
+  +'<span class="cover"><img src="'+img+'" alt="'+esc(c)+'" loading="lazy"><span class="count">'+count+'</span></span>'
   +'<span class="tbody"><b>'+esc(c)+'</b><small>'+esc(desc)+'</small></span></button>';
 }
 function renderTiles(){
