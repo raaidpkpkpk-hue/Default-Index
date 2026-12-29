@@ -186,6 +186,9 @@ footer b{color:#111}
 .audiopick{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .audiopick button{padding:8px 16px;border:1px solid #999999;border-radius:3px;background:#fff;font-weight:600}
 .audiopick button.on{background:#111;color:#fff;border-color:#111}
+.seasonpick{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.seasonpick button{padding:8px 14px;border:1px solid #999;border-radius:3px;background:#fff;font-weight:700;cursor:pointer}
+.seasonpick button.on{background:#111;color:#fff;border-color:#111}
 .audiopick select{padding:8px;border:1px solid #999999;border-radius:3px;background:#fff;font:inherit}
 .bigplay{display:block;width:100%;text-align:center;padding:16px;background:#111;color:#fff;font-size:20px;font-weight:800;text-decoration:none;border-radius:3px;margin:8px 0}
 .bigplay:hover{background:#333}
@@ -390,6 +393,11 @@ function toast(m){var t=document.getElementById("toast");t.textContent=m;t.class
 /* ---------- cards ---------- */
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function posterStyle(a){return "background:#f0f0f0";}
+function displayTitle(t){
+  return String(t||"").replace(/\s*[:\-–]?\s*(Season|Part|Cour)\s*\d+\s*$/i,"")
+    .replace(/\s*[:\-–]?\s*\d+(st|nd|rd|th)\s+Season\s*$/i,"")
+    .replace(/\s*[:\-–]?\s*(The\s+)?Final Season\s*$/i,"").trim()||t;
+}
 function cardHTML(a,rank){
   var w=WL[a.id],pct=w&&w.eps?Math.min(100,Math.round(w.watched/w.eps*100)):0;
   return '<button class="card" data-open="'+a.id+'" aria-label="'+esc(a.title)+'">'
@@ -403,11 +411,42 @@ function cardHTML(a,rank){
   +'<span class="crow"><small>'+(w?" In watchlist":"Tap for episodes")+'</small><span class="add'+(w?" in":"")+'" data-add="'+a.id+'" role="button" aria-label="Toggle watchlist">'+(w?"":"+")+'</span></span>'
   +'</span></button>';
 }
-function renderGrid(el,list,ranked){el.innerHTML=list.length?list.map(function(a,i){return cardHTML(a,ranked?i+1:0);}).join(""):'<div class="empty"><b>Nothing here yet</b>Try another search.</div>';}
+/* One card per anime: seasons/parts of the same franchise collapse into the
+   first (most famous) card; every season lives in the popup season selector. */
+function baseTitle(t){
+  return normTxt(t)
+    .replace(/\b(season|part|cour)\s*\d+\b/g," ")
+    .replace(/\b\d+(st|nd|rd|th)\s+season\b/g," ")
+    .replace(/\b(final season|the final season|season final)\b/g," ")
+    .replace(/\b(ii|iii|iv|v|vi)\s*$/," ")
+    .replace(/\s+/g," ").trim();
+}
+function dedupeSeasons(list,seen){
+  seen=seen||{ids:{},titles:{}};
+  var out=[];
+  (list||[]).forEach(function(a){
+    if(!a)return;
+    var bt=baseTitle(a.title);
+    if(a.anilist&&seen.ids[a.anilist])return;
+    if(bt&&seen.titles[bt])return;
+    out.push(a);
+    if(a.anilist)seen.ids[a.anilist]=1;
+    if(bt)seen.titles[bt]=1;
+    /* direct prequel/sequel seasons are the same anime — hide their cards */
+    (a.relations||[]).forEach(function(r){
+      if((r.type==="PREQUEL"||r.type==="SEQUEL")&&r.id)seen.ids[r.id]=1;
+    });
+  });
+  return out;
+}
+function renderGrid(el,list,ranked){
+  list=dedupeSeasons(list);
+  el.innerHTML=list.length?list.map(function(a,i){return cardHTML(a,ranked?i+1:0);}).join(""):'<div class="empty"><b>Nothing here yet</b>Try another search.</div>';
+}
 function refreshCards(){renderCurated();renderGrid(document.getElementById("trendGrid"),TREND,true);renderGrid(document.getElementById("seasonGrid"),SEASON,false);if(TOP.length)renderGrid(document.getElementById("topGrid"),TOP,true);renderWatchlist();}
 
 /* ---------- views ---------- */
-var TREND=CURATED.slice(0,12),SEASON=CURATED.slice(24,36),SEARCH=null,TOP=[],topPage=0,searchPage=1,searchTotal=0,searchQ="";
+var TREND=CURATED.slice(0,12),SEASON=CURATED.slice(24,36),SEARCH=null,TOP=[],topPage=0,searchPage=1,searchTotal=0,searchQ="",TOP_SEEN={ids:{},titles:{}},SEARCH_SEEN={ids:{},titles:{}};
 var CATS=["AI", "Movies/TV", "Music", "Sports", "Games", "Streams", "News", "Coding", "Design", "Study", "Money", "Health", "Travel", "Food", "Shopping", "Social", "Tools"];
 function show(id){["home","cat","search","discover","curated","watchlist","library"].forEach(function(x){document.getElementById("view-"+x).classList.toggle("hidden",x!==id);});}
 function go(v){
@@ -687,7 +726,54 @@ function loadDubInfo(a){
     el2.textContent=list.length?("Voice cast found in: "+list.join(", ")+". If your language is listed, pick Dub above and press Play."):"No dub cast listed yet — likely sub only, or dub not announced.";
   }).catch(function(){var e2=document.getElementById("dubInfo");if(e2)e2.textContent="Could not check dub languages right now.";});
 }
-function openDetail(a){
+var SEASON_CACHE={},SEASONS_BY_ID={},currentSeasons=null;
+function seasonLabel(s,i){
+  if(s.format==="MOVIE")return "Movie";
+  return "Season "+i;
+}
+function seasonPickHTML(seasons,currentId){
+  if(!seasons||seasons.length<2)return "";
+  var n=0;
+  return '<div class="seasonpick"><b>Season:</b>'+seasons.map(function(s){
+    if(s.format!=="MOVIE")n++;
+    var label=seasonLabel(s,n)+(s.year?" ("+s.year+")":"");
+    return '<button class="'+(s.anilist===currentId?"on":"")+'" title="'+esc(s.title)+'" onclick="selectSeason('+s.anilist+')">'+esc(label)+'</button>';
+  }).join("")+'</div>';
+}
+function selectSeason(id){
+  var s=SEASONS_BY_ID[id];if(s)s._seasonPicked=1;
+  if(s)openDetail(s,currentSeasons);
+}
+/* Walk PREQUEL/SEQUEL relations to build the full season list for this anime. */
+function loadSeasons(a){
+  if(!a.anilist)return Promise.resolve(null);
+  if(SEASON_CACHE[a.anilist])return Promise.resolve(SEASON_CACHE[a.anilist]);
+  var seen={},queue=[a.anilist],found=[];
+  function step(){
+    if(!queue.length||found.length>=14){
+      var seasons=found.filter(function(x){return ["TV","TV_SHORT","ONA","MOVIE"].indexOf(x.format||"TV")>-1;})
+        .sort(function(x,y){return (x.year||9999)-(y.year||9999)||x.anilist-y.anilist;});
+      seasons.forEach(function(x){SEASONS_BY_ID[x.anilist]=x;SEASON_CACHE[x.anilist]=seasons;});
+      return seasons;
+    }
+    var id=queue.shift();
+    if(seen[id])return step();
+    seen[id]=1;
+    return anilist("query($id:Int){Media(id:$id,type:ANIME){"+FIELDS+"}}",{id:id}).then(function(d){
+      if(!d.Media)return step();
+      var f=fromAniList(d.Media);f.format=d.Media.format||"TV";
+      /* keep curated synopsis/cover quality when this is the clicked card */
+      if(a.anilist===f.anilist){f.cover=f.cover||a.cover;f.banner=f.banner||a.banner;if(a.syn&&a.syn.length>f.syn.length)f.syn=a.syn;}
+      found.push(f);
+      (f.relations||[]).forEach(function(r){
+        if((r.type==="PREQUEL"||r.type==="SEQUEL")&&r.id&&!seen[r.id]&&["TV","TV_SHORT","ONA","MOVIE"].indexOf(r.format||"TV")>-1)queue.push(r.id);
+      });
+      return step();
+    }).catch(function(){return step();});
+  }
+  return Promise.resolve().then(step);
+}
+function openDetail(a,seasons){
   current=a;var w=WL[a.id];
   document.getElementById("sheet").innerHTML=
    '<div class="top" style="'+posterStyle(a)+'">'+(a.banner||a.cover?'<img src="'+esc(a.banner||a.cover)+'" alt="">':'')+'<div class="shade"></div>'
@@ -695,6 +781,7 @@ function openDetail(a){
   +'<div class="top-in"><span class="kicker">'+esc(a.genres||"Anime")+'</span><h2>'+esc(a.title)+'</h2>'
   +'<div class="meta" style="margin:0">'+(a.score?'<span class="chip score">★ '+Number(a.score).toFixed(1)+'</span>':'')+(a.year?'<span class="chip">'+a.year+'</span>':'')+(a.eps?'<span class="chip">'+a.eps+' episodes</span>':'')+'</div></div></div>'
   +'<div class="sbody">'
+  +'<div id="seasonPick">'+seasonPickHTML(seasons,a.anilist)+'</div>'
   +epBoxHTML(a)
   +(a.syn?'<p>'+esc(a.syn)+'</p>':'')
   +'<button class="btn small" onclick="toggleWL(current);openDetail(current)">'+(w?" In your watchlist — tap to remove":"＋ Add to watchlist")+'</button>'
@@ -711,7 +798,21 @@ function openDetail(a){
   (a.streamEps||[]).forEach(function(e,i){var m=String(e.title||"").match(/episode\s*(\d+)/i);if(m)epTitles[+m[1]]=e.title;});
   selectEp(1);
   loadDubInfo(a);
-  if(!a.links||!a.eps)fetchDetail(a);
+  currentSeasons=seasons||null;
+  if(seasons&&seasons.length)seasons.forEach(function(x){SEASONS_BY_ID[x.anilist]=x;});
+  if(!seasons){
+    if(a.anilist){
+      loadSeasons(a).then(function(list){
+        if(!list||list.length<2||current!==a)return;
+        currentSeasons=list;
+        var el=document.getElementById("seasonPick");
+        if(el)el.innerHTML=seasonPickHTML(list,a.anilist);
+        /* one card = whole anime: start at Season 1 */
+        var first=list.filter(function(x){return x.format!=="MOVIE";})[0];
+        if(first&&first.anilist!==a.anilist&&!a._seasonPicked)openDetail(first,list);
+      });
+    }else if(!a._detailFetched){a._detailFetched=1;fetchDetail(a);}
+  }
 }
 function paintTracker(){
   var w=WL[current.id],watched=w?w.watched:0,total=(w&&w.eps)||current.eps||0;
@@ -730,7 +831,7 @@ document.addEventListener("keydown",function(e){
 });
 
 /* ---------- AniList public data (covers, trending, season, search) ---------- */
-var FIELDS="id idMal title{romaji english} coverImage{extraLarge large} bannerImage averageScore episodes seasonYear format status genres description(asHtml:false) externalLinks{site url type} nextAiringEpisode{episode airingAt} streamingEpisodes{title url site}";
+var FIELDS="id idMal title{romaji english} coverImage{extraLarge large} bannerImage averageScore episodes seasonYear format status genres description(asHtml:false) externalLinks{site url type} nextAiringEpisode{episode airingAt} streamingEpisodes{title url site} relations{edges{relationType node{id idMal title{romaji english} format seasonYear episodes status}}}";
 function anilist(query,vars){
   return fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query:query,variables:vars||{}})})
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){return j.data;});
@@ -738,10 +839,11 @@ function anilist(query,vars){
 function stripHTML(s){return String(s||"").replace(/<br\s*\/?>/gi," ").replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#0?39;|&apos;/g,"'").replace(/\s+/g," ").trim();}
 function fromAniList(m){
   return{id:"al"+m.id,anilist:m.id,mal:m.idMal||null,title:(m.title&&(m.title.english||m.title.romaji))||"Untitled",altTitle:(m.title&&m.title.romaji)||"",
-    year:m.seasonYear||"",score:m.averageScore?m.averageScore/10:0,eps:m.episodes||0,
+    year:m.seasonYear||"",format:m.format||"TV",score:m.averageScore?m.averageScore/10:0,eps:m.episodes||0,
     genres:(m.genres||[]).slice(0,2).join(" · "),syn:stripHTML(m.description).slice(0,340),
     cover:m.coverImage&&(m.coverImage.extraLarge||m.coverImage.large),banner:m.bannerImage,
     links:(m.externalLinks||[]).filter(function(l){return l.type==="STREAMING";}).slice(0,6),status:m.status||"",nextEp:m.nextAiringEpisode?m.nextAiringEpisode.episode:0,streamEps:m.streamingEpisodes||[],
+    relations:((m.relations&&m.relations.edges)||[]).map(function(e){var n=e.node||{};return{type:e.relationType,id:n.id,mal:n.idMal||null,title:(n.title&&(n.title.english||n.title.romaji))||"",format:n.format||"",year:n.seasonYear||"",eps:n.episodes||0};}),
     hue:(m.id*47)%360};
 }
 function titleMatch(a,b){function n(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");}var x=n(a),y=n(b);return x&&y&&(x.indexOf(y.slice(0,10))>-1||y.indexOf(x.slice(0,10))>-1);}
@@ -752,7 +854,7 @@ function loadCovers(){
       var a=byId["mal"+m.idMal];if(!a)return;
       var t=(m.title&&(m.title.english||m.title.romaji))||"";
       if(!titleMatch(a.title,t)&&!titleMatch(a.title,m.title&&m.title.romaji))return;
-      var f=fromAniList(m);a.cover=f.cover;a.banner=f.banner;a.links=f.links;a.anilist=f.anilist;a.streamEps=f.streamEps;a.status=f.status;a.nextEp=f.nextEp;if(f.eps)a.eps=f.eps;
+      var f=fromAniList(m);a.cover=f.cover;a.banner=f.banner;a.links=f.links;a.anilist=f.anilist;a.streamEps=f.streamEps;a.status=f.status;a.nextEp=f.nextEp;a.relations=f.relations;a.altTitle=f.altTitle;
       if(f.syn&&f.syn.length>40)a.syn=f.syn;
       if(WL[a.id]&&!WL[a.id].cover)WL[a.id].cover=f.cover;
     });
@@ -779,7 +881,7 @@ function fetchDetail(a){
   anilist(q,v).then(function(d){
     if(!d.Media)return;var f=fromAniList(d.Media);
     if(!a.anilist&&!titleMatch(a.title,f.title))return;
-    a.links=f.links;a.anilist=f.anilist;a.cover=a.cover||f.cover;a.banner=a.banner||f.banner;a.eps=a.eps||f.eps;a.status=f.status;a.nextEp=f.nextEp;a.streamEps=f.streamEps;if(f.mal)a.mal=a.mal||f.mal;
+    a.links=f.links;a.anilist=f.anilist;a.cover=a.cover||f.cover;a.banner=a.banner||f.banner;a.eps=a.eps||f.eps;a.status=f.status;a.nextEp=f.nextEp;a.streamEps=f.streamEps;a.relations=f.relations;a.altTitle=f.altTitle;if(f.mal)a.mal=a.mal||f.mal;
     if(f.syn&&(!a.syn||f.syn.length>a.syn.length))a.syn=f.syn;
     if(current===a&&document.getElementById("modal").classList.contains("open"))openDetail(a);
     refreshCards();
@@ -806,7 +908,8 @@ function doSearch(q){
 }
 function fetchAnimeSearch(q,page,append){
   anilist("query($s:String,$p:Int){Page(page:$p,perPage:24){pageInfo{total hasNextPage} media(search:$s,type:ANIME,sort:SEARCH_MATCH,isAdult:false){"+FIELDS+"}}}",{s:q,p:page}).then(function(d){
-    var list=(d.Page.media||[]).map(fromAniList);
+    if(!append)SEARCH_SEEN={ids:{},titles:{}};
+    var list=dedupeSeasons((d.Page.media||[]).map(fromAniList),SEARCH_SEEN);
     SEARCH=append?(SEARCH||[]).concat(list):list;
     searchTotal=d.Page.pageInfo?d.Page.pageInfo.total:SEARCH.length;
     document.getElementById("gAnimeNote").textContent="— "+searchTotal.toLocaleString()+" anime found in the full AniList database";
@@ -828,7 +931,7 @@ function loadTop(){
   if(note)note.textContent="Loading more anime…";
   anilist("query($p:Int){Page(page:$p,perPage:36){pageInfo{total hasNextPage} media(type:ANIME,sort:POPULARITY_DESC,isAdult:false){"+FIELDS+"}}}",{p:topPage+1}).then(function(d){
     topPage++;topLoading=false;
-    var list=(d.Page.media||[]).map(fromAniList),start=TOP.length;
+    var list=dedupeSeasons((d.Page.media||[]).map(fromAniList),TOP_SEEN),start=TOP.length;
     TOP=TOP.concat(list);
     document.getElementById("topNote").textContent=(d.Page.pageInfo?d.Page.pageInfo.total.toLocaleString()+" anime — most famous first":"Live from AniList");
     var grid=document.getElementById("topGrid");
@@ -837,6 +940,7 @@ function loadTop(){
     topDone=!(d.Page.pageInfo&&d.Page.pageInfo.hasNextPage);
     if(note)note.textContent=topDone?"That is every anime in the database.":"Scroll down — more anime loads by itself…";
     if(btn){btn.disabled=topDone;btn.textContent=topDone?"That is every anime":"Load more anime";}
+    if(!list.length&&!topDone)loadTop(); /* page was all duplicate seasons — keep going */
   }).catch(function(){
     topLoading=false;
     if(!TOP.length){TOP=CURATED.slice();renderGrid(document.getElementById("topGrid"),TOP,true);document.getElementById("topNote").textContent="Essentials — live database unreachable";}
