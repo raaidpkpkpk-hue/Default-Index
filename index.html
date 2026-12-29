@@ -14,7 +14,7 @@ body{margin:0;background:#ffffff;color:#111111;font-family:-apple-system,BlinkMa
 a{color:#0645ad}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 img{max-width:100%}
-.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 10px}
 .hidden{display:none!important}
 /* header */
 header{border-bottom:2px solid #111111;background:#fff}
@@ -41,7 +41,7 @@ nav.main button{color:#0645ad;font-size:14.5px;padding:2px 0}
 nav.main button:hover{text-decoration:underline}
 nav.main button.on{color:#111111;font-weight:700;text-decoration:underline}
 /* intro */
-.intro{padding:26px 0 4px}
+.intro{padding:16px 0 2px}
 .intro h1{font-size:30px;margin:0 0 8px;letter-spacing:-.01em}
 .intro p{margin:0 0 14px;color:#333;max-width:640px}
 .intro .quick{display:flex;gap:18px;flex-wrap:wrap}
@@ -51,14 +51,14 @@ nav.main button.on{color:#111111;font-weight:700;text-decoration:underline}
 .btn.ghost:hover{background:#f2f2f2}
 .btn.small{padding:6px 12px;min-height:34px;font-size:14px}
 /* sections */
-section{padding:24px 0 4px}
-.shead{border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:12px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+section{padding:12px 0 2px}
+.shead{border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:7px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .shead h2{font-size:20px;margin:0}
 .shead p{color:var(--mut);margin:0;font-size:14px}
 .shead .live{margin-left:auto;font-size:13px;color:var(--mut)}
-h3.sub{font-size:16px;margin:20px 0 8px}
+h3.sub{font-size:16px;margin:12px 0 6px}
 /* category index */
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));column-gap:28px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));column-gap:20px}
 .tile{display:block;width:100%;text-align:left;padding:9px 0;border-bottom:1px solid #eeeeee}
 .tile b{color:#0645ad;font-size:16px;font-weight:600}
 .tile:hover b{text-decoration:underline}
@@ -76,23 +76,23 @@ h3.sub{font-size:16px;margin:20px 0 8px}
 .empty{border:1px dashed #bbbbbb;padding:26px 18px;text-align:center;color:#555}
 .empty b{color:#111;display:block;margin-bottom:5px;font-size:16px}
 /* anime */
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .filters button{padding:5px 12px;border:1px solid #999999;border-radius:3px;color:#111;background:#fff;font-size:14px}
 .filters button.on{background:#111111;color:#fff;border-color:#111111}
-.hero{border:1px solid var(--line);background:#fafafa;padding:20px;margin:16px 0 4px;position:relative}
+.hero{border:1px solid var(--line);background:#fafafa;padding:12px 14px;margin:8px 0 2px;position:relative}
 .hero .bgimg,.hero .shade{display:none}
 .kicker{font-size:13px;color:#555}
-.hero h1{font-size:26px;margin:4px 0 8px}
-.hero p{color:#333;margin:0 0 12px;max-width:620px}
-.meta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;font-size:13.5px;color:#444}
+.hero h1{font-size:23px;margin:2px 0 5px}
+.hero p{color:#333;margin:0 0 8px;max-width:620px}
+.meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px;font-size:13.5px;color:#444}
 .chip.score{color:var(--gold);font-weight:700}
-.hero-dots{display:flex;gap:6px;margin-top:16px}
+.hero-dots{display:flex;gap:6px;margin-top:9px}
 .hero-dots button{width:22px;height:4px;background:#cccccc;padding:0}
 .hero-dots button.on{background:#111111}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:7px}
 .card{background:#fff;border:1px solid var(--line);padding:0;text-align:left;width:100%;display:block}
 .card:hover{border-color:#999999}
-.poster{aspect-ratio:3/4.1;position:relative;display:flex;align-items:flex-end;padding:12px;overflow:hidden;background:#f0f0f0}
+.poster{aspect-ratio:3/4;position:relative;display:flex;align-items:flex-end;padding:8px;overflow:hidden;background:#f0f0f0}
 .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .poster .pt{position:relative;font-weight:700;font-size:17px;line-height:1.25;color:#222}
 .poster .rank,.poster .sc{position:absolute;top:8px;z-index:2;background:#ffffff;border:1px solid #cccccc;padding:1px 7px;font-size:12.5px;font-weight:700}
@@ -100,11 +100,11 @@ h3.sub{font-size:16px;margin:20px 0 8px}
 .poster .play{position:absolute;inset:0;display:none;place-items:center;background:rgba(0,0,0,.35);z-index:2}
 .card:hover .play{display:grid}
 .play i{width:44px;height:44px;border-radius:50%;background:#ffffff;color:#111;display:grid;place-items:center;font-style:normal;font-size:16px;padding-left:3px}
-.cbody{display:block;padding:10px 11px 12px}
-.cbody b{display:block;font-size:14.5px;line-height:1.3;min-height:38px}
+.cbody{display:block;padding:6px 7px 7px}
+.cbody b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.25;min-height:34px}
 .cbody small{color:var(--mut);font-size:12.5px;display:block}
-.crow{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
-.add{width:30px;height:30px;border:1px solid #999999;display:grid;place-items:center;font-size:16px;color:#0645ad;flex:none;background:#fff}
+.crow{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.add{width:26px;height:26px;border:1px solid #999999;display:grid;place-items:center;font-size:16px;color:#0645ad;flex:none;background:#fff}
 .add.in{background:#111111;color:#fff;border-color:#111111}
 .prog{display:block;height:5px;background:#e5e5e5;overflow:hidden;margin:9px 0 5px}
 .prog i{display:block;height:100%;background:#111111}
@@ -159,29 +159,41 @@ footer b{color:#111}
 .toast.show{transform:translate(-50%,0)}
 
 /* episode selector + live search */
-.epbox{border:1px solid var(--line);background:#fafafa;padding:14px;margin:14px 0}
+.epbox{border:1px solid var(--line);background:#fafafa;padding:10px;margin:8px 0}
 .epbox .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .epbox input,.epbox select{padding:8px 10px;border:1px solid #999999;border-radius:3px;font:inherit;background:#fff;color:#111}
 .epbox input{width:110px}
-.epgrid{display:flex;flex-wrap:wrap;gap:6px;max-height:240px;overflow-y:auto;padding:2px}
-.epgrid button{min-width:46px;padding:7px 8px;border:1px solid #cccccc;background:#fff;font-size:13.5px;border-radius:3px}
+.epgrid{display:flex;flex-wrap:wrap;gap:4px;max-height:170px;overflow-y:auto;padding:2px}
+.epgrid button{min-width:42px;padding:6px 7px;border:1px solid #cccccc;background:#fff;font-size:13.5px;border-radius:3px}
 .epgrid button:hover{border-color:#111}
 .epgrid button.on{background:#111;color:#fff;border-color:#111;font-weight:700}
 .epgrid button.watched{background:#eeeeee;color:#555}
 .epnote{font-size:13px;color:#555;margin:8px 0 0}
-.dubbox{border:1px solid var(--line);padding:12px 14px;margin:14px 0;background:#fff;font-size:14px}
+.dubbox{border:1px solid var(--line);padding:9px 11px;margin:8px 0;background:#fff;font-size:14px}
 .dubbox b{display:block;margin-bottom:4px}
 .loadmore{display:block;margin:18px auto 6px}
 .livehead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .livehead small{color:#555}
 @media(max-width:640px){
   .linkgrid{grid-template-columns:1fr}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px 10px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
   .search{max-width:none;flex-basis:100%;margin-left:0}
   .sbody{padding:8px 16px 22px}.sheet .top{padding:18px 16px 4px}
   .intro h1{font-size:26px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* tight anime + play flow */
+.audiopick{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.audiopick button{padding:8px 16px;border:1px solid #999999;border-radius:3px;background:#fff;font-weight:600}
+.audiopick button.on{background:#111;color:#fff;border-color:#111}
+.audiopick select{padding:8px;border:1px solid #999999;border-radius:3px;background:#fff;font:inherit}
+.bigplay{display:block;width:100%;text-align:center;padding:16px;background:#111;color:#fff;font-size:20px;font-weight:800;text-decoration:none;border-radius:3px;margin:8px 0}
+.bigplay:hover{background:#333}
+.freesrc{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.freesrc a{padding:8px 12px;border:1px solid #111;color:#111;text-decoration:none;font-weight:600;background:#fff}
+.freesrc a:hover{background:#111;color:#fff}
+details.morelegal{margin:8px 0;color:#555}details.morelegal summary{cursor:pointer;color:#0645ad}
+.sentinel{height:8px}.loadingnote{text-align:center;color:#555;padding:10px;font-size:14px}
 </style>
 </head>
 <body>
@@ -243,11 +255,11 @@ footer b{color:#111}
 
   <!-- ANIME -->
   <div id="view-discover" class="hidden">
-    <section style="padding-bottom:0"><div class="shead"><h2>▶ Anime</h2><p>Every anime ever made — pick any episode, sub or dub, then watch legally</p></div><div class="filters"><button class="on" onclick="go('anime')">Discover</button><button onclick="go('curated')">★ 50 Essentials</button><button onclick="go('watchlist')">Watchlist <span id="wlCount"></span></button><button onclick="go('library')">My Library</button></div></section>
+    <section style="padding-bottom:0"><div class="shead"><h2>▶ Anime</h2><p>Every anime, most famous first — scroll forever, pick episode + sub/dub, press Play. Free legal sources first, no sign-up.</p></div><div class="filters"><button class="on" onclick="go('anime')">Discover</button><button onclick="go('curated')">★ 50 Essentials</button><button onclick="go('watchlist')">Watchlist <span id="wlCount"></span></button><button onclick="go('library')">My Library</button></div></section>
     <div class="hero" id="hero"></div>
     <section id="continueSec" class="hidden"><div class="shead"><h2>▶ Continue tracking</h2><p>Pick up right where you left off</p></div><div class="grid" id="continueGrid"></div></section>
     <section><div class="shead"><h2>Trending now</h2><p>What everyone is watching</p><span class="live" id="trendNote"></span></div><div class="grid" id="trendGrid"></div></section>
-    <section><div class="shead"><h2>All anime</h2><p>Top rated of all time — keep loading, it never ends</p><span class="live" id="topNote"></span></div><div class="grid" id="topGrid"></div><button class="btn ghost small loadmore" id="topMore" onclick="loadTop()">Load more anime</button></section>
+    <section><div class="shead"><h2>All anime</h2><p>Most famous first, then less and less famous — just keep scrolling down</p><span class="live" id="topNote"></span></div><div class="grid" id="topGrid"></div><div class="sentinel" id="topSentinel"></div><div class="loadingnote" id="topLoading">Scroll down — more anime loads by itself…</div><button class="btn ghost small loadmore" id="topMore" onclick="loadTop()">Load more anime</button></section>
     <section><div class="shead"><h2 id="seasonTitle">Seasonal picks</h2><p id="seasonName">Hand-picked favourites while live season data loads</p><span class="live" id="seasonNote"></span></div><div class="grid" id="seasonGrid"></div></section>
   </div>
 
@@ -287,7 +299,7 @@ footer b{color:#111}
 
   <footer>
     <b>Default Index</b> — a hand-picked link directory by Raaid, Kerala.<br>
-    Anime data loads live from AniList and Jikan (MyAnimeList) — search reaches the full database, not just the 50 essentials. Episode buttons take you to that exact episode on legal platforms (Crunchyroll, Netflix, Prime Video, HIDIVE and official streaming links). Default Index does not host episodes. Other live search uses Wikipedia, Open Library, iTunes, TVMaze, GitHub, CheapShark, TheMealDB, CoinGecko, OpenAlex and Open-Meteo.
+    Anime data loads live from AniList and Jikan (MyAnimeList) — search reaches the full database, not just the 50 essentials. Play takes you to that exact episode on free legal sources first — official YouTube channels (Muse Asia, Ani-One), Tubi and Pluto TV, no sign-up needed. Platforms that need an account are listed separately, never first. Default Index does not host episodes. Other live search uses Wikipedia, Open Library, iTunes, TVMaze, GitHub, CheapShark, TheMealDB, CoinGecko, OpenAlex and Open-Meteo.
   </footer>
 </main>
 
@@ -381,7 +393,7 @@ function cardHTML(a,rank){
   +'</span></button>';
 }
 function renderGrid(el,list,ranked){el.innerHTML=list.length?list.map(function(a,i){return cardHTML(a,ranked?i+1:0);}).join(""):'<div class="empty"><b>Nothing here yet</b>Try another search.</div>';}
-function refreshCards(){renderCurated();renderGrid(document.getElementById("trendGrid"),TREND,true);renderGrid(document.getElementById("seasonGrid"),SEASON,false);if(TOP.length)renderGrid(document.getElementById("topGrid"),TOP,false);renderWatchlist();}
+function refreshCards(){renderCurated();renderGrid(document.getElementById("trendGrid"),TREND,true);renderGrid(document.getElementById("seasonGrid"),SEASON,false);if(TOP.length)renderGrid(document.getElementById("topGrid"),TOP,true);renderWatchlist();}
 
 /* ---------- views ---------- */
 var TREND=CURATED.slice(0,12),SEASON=CURATED.slice(24,36),SEARCH=null,TOP=[],topPage=0,searchPage=1,searchTotal=0,searchQ="";
@@ -451,17 +463,51 @@ function renderWatchlist(){
 
 /* ---------- detail + episodes + tracker ---------- */
 var current=null;
+var audioMode="sub",audioLang="English";
+function setAudio(m){audioMode=m;document.querySelectorAll("[data-audio]").forEach(function(b){b.classList.toggle("on",b.dataset.audio===m);});if(epSel)selectEp(epSel);}
+function setLang(v){audioLang=v;if(epSel)selectEp(epSel);}
+function audioLabel(){return audioMode==="dub"?(audioLang+" dub"):(audioLang==="Japanese"?"Japanese sub":audioLang+" subtitles");}
+function ytSearch(q){return "https://www.youtube.com/results?search_query="+encodeURIComponent(q);}
+/* Free, legal, no-signup sources for the exact episode. Official channels first. */
+function freeSources(a,ep){
+  var t=a.title,out=[],seen={};
+  function add(name,url){if(url&&!seen[url]){seen[url]=1;out.push({name:name,url:url});}}
+  /* exact-episode URLs AniList already knows, when they are on YouTube (free, no sign-up) */
+  (a.streamEps||[]).forEach(function(e){
+    var m=String(e.title||"").match(/episode\s*(\d+)/i);
+    if(ep&&m&&+m[1]===ep&&/youtube\.com|youtu\.be/i.test(e.url||""))add("▶ Play Ep "+ep+" — official YouTube",e.url);
+  });
+  (a.links||[]).forEach(function(l){if(/youtube/i.test(l.site||"")||/youtube\.com|youtu\.be/i.test(l.url||""))add("▶ "+l.site+" (official YouTube)",l.url);});
+  var q=t+(ep?" episode "+ep:"")+" "+audioLabel();
+  var yt=[["Muse Asia — official YouTube",ytSearch(q+" Muse Asia")],
+          ["Ani-One Asia — official YouTube",ytSearch(q+" Ani-One Asia")],
+          ["Ani-One — official YouTube",ytSearch(q+" Ani-One")],
+          ["Official YouTube",ytSearch(q+" official")]];
+  var free2=[["Tubi — free, no sign-up","https://tubitv.com/search/"+encodeURIComponent(t)],
+             ["Pluto TV — free, no sign-up","https://pluto.tv/search/details/"+encodeURIComponent(t)]];
+  /* English dub lives on free-with-ads services more often; sub lives on official YouTube */
+  var order=(audioMode==="dub"&&audioLang==="English")?free2.concat(yt):yt.concat(free2);
+  order.forEach(function(x){add(x[0],x[1]);});
+  return out;
+}
 function providerLinks(a,ep){
-  var t=a.title,q=encodeURIComponent(t),qe=encodeURIComponent(t+(ep?" episode "+ep:"")),out=[];
-  (a.links||[]).forEach(function(l){out.push('<a href="'+esc(l.url)+'" target="_blank" rel="noopener">\u25b6 '+esc(l.site)+(ep?" — Ep "+ep:"")+'</a>');});
-  out.push('<a href="https://www.crunchyroll.com/search?q='+qe+'" target="_blank" rel="noopener">\u25b6 Crunchyroll'+(ep?" Ep "+ep:"")+'</a>');
-  out.push('<a href="https://www.netflix.com/search?q='+q+'" target="_blank" rel="noopener">\u25b6 Netflix</a>');
-  out.push('<a href="https://www.primevideo.com/search?phrase='+qe+'" target="_blank" rel="noopener">\u25b6 Prime Video'+(ep?" Ep "+ep:"")+'</a>');
-  out.push('<a href="https://www.hidive.com/search?q='+q+'" target="_blank" rel="noopener">\u25b6 HIDIVE</a>');
-  out.push('<a class="info" href="https://www.justwatch.com/in/search?q='+q+'" target="_blank" rel="noopener">JustWatch — all legal platforms \u2197</a>');
-  if(a.mal)out.push('<a class="info" href="https://myanimelist.net/anime/'+a.mal+'" target="_blank" rel="noopener">MyAnimeList \u2197</a>');
-  if(a.anilist)out.push('<a class="info" href="https://anilist.co/anime/'+a.anilist+'" target="_blank" rel="noopener">AniList \u2197</a>');
+  var free=freeSources(a,ep),out=[];
+  out.push('<a class="bigplay" href="'+esc(free[0].url)+'" target="_blank" rel="noopener">▶ Play'+(ep?" Episode "+ep:"")+' — '+esc(audioLabel())+'<br><small style="font-size:13px;font-weight:400">Free · legal · no sign-up · '+esc(free[0].name)+'</small></a>');
+  out.push('<div class="freesrc">'+free.slice(1).map(function(f){return '<a href="'+esc(f.url)+'" target="_blank" rel="noopener">▶ '+esc(f.name)+'</a>';}).join("")+'</div>');
+  out.push('<p class="epnote">Free sources are official channels / free-with-ads services. If this exact episode is not free in your country, the official search above still shows the closest legal upload — never a pirate site.</p>');
   return out.join("");
+}
+function signupLinks(a,ep){
+  var t=a.title,q=encodeURIComponent(t),qe=encodeURIComponent(t+(ep?" episode "+ep:"")),out=[];
+  (a.links||[]).forEach(function(l){if(!/youtube/i.test(l.site||""))out.push('<a href="'+esc(l.url)+'" target="_blank" rel="noopener">▶ '+esc(l.site)+'</a>');});
+  out.push('<a href="https://www.crunchyroll.com/search?q='+qe+'" target="_blank" rel="noopener">▶ Crunchyroll'+(ep?" Ep "+ep:"")+'</a>');
+  out.push('<a href="https://www.netflix.com/search?q='+q+'" target="_blank" rel="noopener">▶ Netflix</a>');
+  out.push('<a href="https://www.primevideo.com/search?phrase='+qe+'" target="_blank" rel="noopener">▶ Prime Video'+(ep?" Ep "+ep:"")+'</a>');
+  out.push('<a href="https://www.hidive.com/search?q='+q+'" target="_blank" rel="noopener">▶ HIDIVE</a>');
+  out.push('<a class="info" href="https://www.justwatch.com/in/search?q='+q+'" target="_blank" rel="noopener">JustWatch — all legal platforms ↗</a>');
+  if(a.mal)out.push('<a class="info" href="https://myanimelist.net/anime/'+a.mal+'" target="_blank" rel="noopener">MyAnimeList ↗</a>');
+  if(a.anilist)out.push('<a class="info" href="https://anilist.co/anime/'+a.anilist+'" target="_blank" rel="noopener">AniList ↗</a>');
+  return '<details class="morelegal"><summary>More legal platforms (these may ask you to sign up / pay)</summary><div class="watchlinks" style="margin-top:8px">'+out.join("")+'</div></details>';
 }
 function watchLinks(a){return providerLinks(a,0);}
 /* ---------- episode selector: every anime, every episode ---------- */
@@ -476,10 +522,11 @@ function epBoxHTML(a){
   +'<div class="epbox"><div class="row"><label>Episode <input id="epNum" type="number" min="1" '+(total?'max="'+total+'" ':'')+'value="'+start+'"></label>'
   +'<button class="btn small" onclick="selectEp(+document.getElementById(\'epNum\').value)">Go to episode</button>'
   +(ranges?'<select id="epRange" onchange="renderEpGrid(+this.value)" aria-label="Episode range">'+ranges+'</select>':'')
-  +'<span class="epnote" id="epNote">Pick an episode — watch links below jump to it on legal platforms.</span></div>'
+  +'<span class="epnote" id="epNote">Pick episode + sub/dub, then press the big Play button.</span></div>'
+  +'<div class="audiopick"><b>Audio:</b><button data-audio="sub" class="'+(audioMode==="sub"?"on":"")+'" onclick="setAudio(\'sub\')">Sub</button><button data-audio="dub" class="'+(audioMode==="dub"?"on":"")+'" onclick="setAudio(\'dub\')">Dub</button><select aria-label="Language" onchange="setLang(this.value)">'+["English","Hindi","Japanese","Tamil","Telugu","Malayalam"].map(function(l){return '<option'+(l===audioLang?" selected":"")+'>'+l+'</option>';}).join("")+'</select></div>'
   +'<div class="epgrid" id="epGrid"></div>'
   +'<div id="epWatch" style="margin-top:12px"></div></div>'
-  +'<div class="dubbox" id="dubBox"><b>Sub / Dub</b><span id="dubInfo">Checking available dub languages…</span><br><span style="color:#555">Subtitles (sub) are standard on Crunchyroll, Netflix and Prime Video. Dub availability varies by country — open a platform above and check its audio options for this title.</span></div>';
+  +'<div class="dubbox" id="dubBox"><b>Sub / Dub</b><span id="dubInfo">Checking available dub languages…</span><br><span style="color:#555">Choose Sub or Dub + language above, then Play searches the official free channels for exactly that version. Dub availability varies by country and title.</span></div>';
 }
 function renderEpGrid(from){
   var a=current,total=epTotal(a),grid=document.getElementById("epGrid");if(!grid)return;
@@ -512,8 +559,8 @@ function selectEp(n){
   var inp=document.getElementById("epNum");if(inp)inp.value=n;
   renderEpGrid(Math.floor((n-1)/100)*100+1);
   var t=epTitles[n];
-  document.getElementById("epWatch").innerHTML='<div class="epwatchtitle"><b>▶ Watch Episode '+n+(t?': '+esc(t):'')+'</b></div>'
-   +'<div class="watchlinks big">'+providerLinks(a,n)+'</div>'
+  document.getElementById("epWatch").innerHTML='<div class="epwatchtitle"><b>'+esc(a.title)+' — Episode '+n+(t?': '+esc(t):'')+' · '+esc(audioLabel())+'</b></div>'
+   +providerLinks(a,n)+signupLinks(a,n)
    +'<p class="epnote"><button class="btn ghost small" onclick="markWatchedTo('+n+')">Mark watched up to Ep '+n+'</button></p>';
 }
 function markWatchedTo(n){ensureWL();WL[current.id].watched=n;if(WL[current.id].eps&&n>=WL[current.id].eps)WL[current.id].status="Completed";else WL[current.id].status="Watching";persistWL();paintTracker();refreshCards();toast("Progress saved — Ep "+n);}
@@ -526,7 +573,7 @@ function loadDubInfo(a){
     j.data.slice(0,25).forEach(function(c){(c.voice_actors||[]).forEach(function(v){if(v.language)langs[v.language]=1;});});
     var list=Object.keys(langs).sort();
     var el2=document.getElementById("dubInfo");if(!el2)return;
-    el2.textContent=list.length?("Voice cast found in: "+list.join(", ")+". English/Hindi dub exists if listed — check your platform's audio menu."):"No dub cast listed yet — likely sub only, or dub not announced.";
+    el2.textContent=list.length?("Voice cast found in: "+list.join(", ")+". If your language is listed, pick Dub above and press Play."):"No dub cast listed yet — likely sub only, or dub not announced.";
   }).catch(function(){var e2=document.getElementById("dubInfo");if(e2)e2.textContent="Could not check dub languages right now.";});
 }
 function openDetail(a){
@@ -540,7 +587,7 @@ function openDetail(a){
   +epBoxHTML(a)
   +(a.syn?'<p>'+esc(a.syn)+'</p>':'')
   +'<button class="btn small" onclick="toggleWL(current);openDetail(current)">'+(w?" In your watchlist — tap to remove":"＋ Add to watchlist")+'</button>'
-  +'<h3 class="sub"> Where to watch legally</h3><div class="watchlinks big">'+watchLinks(a)+'</div>'
+  +'<h3 class="sub"> Watch free — no sign-up</h3>'+watchLinks(a)+signupLinks(a,0)
   +'<h3 class="sub"> Episode tracker</h3><div class="track">'
   +'<div class="step"><button onclick="bumpEp(-1)" aria-label="One episode less">−</button><span class="count" id="epCount"></span><button onclick="bumpEp(1)" aria-label="One episode more">＋</button></div>'
   +'<div class="prog"><i id="epBar"></i></div>'
@@ -663,19 +710,36 @@ function fetchAnimeSearch(q,page,append){
   });
 }
 function loadMoreAnime(){searchPage++;fetchAnimeSearch(searchQ,searchPage,true);}
+var topLoading=false,topDone=false;
 function loadTop(){
-  var btn=document.getElementById("topMore");btn.textContent="Loading…";btn.disabled=true;
-  anilist("query($p:Int){Page(page:$p,perPage:24){pageInfo{total hasNextPage} media(type:ANIME,sort:SCORE_DESC,isAdult:false){"+FIELDS+"}}}",{p:topPage+1}).then(function(d){
-    topPage++;
-    TOP=TOP.concat((d.Page.media||[]).map(fromAniList));
-    document.getElementById("topNote").textContent=(d.Page.pageInfo?d.Page.pageInfo.total.toLocaleString()+" anime in database":"Live from AniList");
-    renderGrid(document.getElementById("topGrid"),TOP,false);
-    btn.disabled=false;btn.textContent=(d.Page.pageInfo&&d.Page.pageInfo.hasNextPage)?"Load more anime":"That is every anime";
-    if(d.Page.pageInfo&&!d.Page.pageInfo.hasNextPage)btn.disabled=true;
+  if(topLoading||topDone)return;topLoading=true;
+  var btn=document.getElementById("topMore"),note=document.getElementById("topLoading");
+  if(btn){btn.textContent="Loading…";btn.disabled=true;}
+  if(note)note.textContent="Loading more anime…";
+  anilist("query($p:Int){Page(page:$p,perPage:36){pageInfo{total hasNextPage} media(type:ANIME,sort:POPULARITY_DESC,isAdult:false){"+FIELDS+"}}}",{p:topPage+1}).then(function(d){
+    topPage++;topLoading=false;
+    var list=(d.Page.media||[]).map(fromAniList),start=TOP.length;
+    TOP=TOP.concat(list);
+    document.getElementById("topNote").textContent=(d.Page.pageInfo?d.Page.pageInfo.total.toLocaleString()+" anime — most famous first":"Live from AniList");
+    var grid=document.getElementById("topGrid");
+    if(start===0)grid.innerHTML="";
+    grid.insertAdjacentHTML("beforeend",list.map(function(a,i){return cardHTML(a,start+i+1);}).join(""));
+    topDone=!(d.Page.pageInfo&&d.Page.pageInfo.hasNextPage);
+    if(note)note.textContent=topDone?"That is every anime in the database.":"Scroll down — more anime loads by itself…";
+    if(btn){btn.disabled=topDone;btn.textContent=topDone?"That is every anime":"Load more anime";}
   }).catch(function(){
-    if(!TOP.length){TOP=CURATED.slice();renderGrid(document.getElementById("topGrid"),TOP,false);document.getElementById("topNote").textContent="Essentials — live database unreachable";}
-    btn.disabled=false;btn.textContent="Retry loading more";
+    topLoading=false;
+    if(!TOP.length){TOP=CURATED.slice();renderGrid(document.getElementById("topGrid"),TOP,true);document.getElementById("topNote").textContent="Essentials — live database unreachable";}
+    if(note)note.textContent="Could not load more — tap Load more to retry.";
+    if(btn){btn.disabled=false;btn.textContent="Retry loading more";}
   });
+}
+function initInfinite(){
+  if(!("IntersectionObserver" in window))return;
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!document.getElementById("view-discover").classList.contains("hidden"))loadTop();});},{rootMargin:"900px"});
+  var sen=document.getElementById("topSentinel");if(sen)io.observe(sen);
+  var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&SEARCH&&!document.getElementById("animeMore").classList.contains("hidden"))loadMoreAnime();});},{rootMargin:"900px"});
+  var more=document.getElementById("animeMore");if(more)io2.observe(more);
 }
 /* ---------- live massive search: millions reachable, nothing hardcoded ---------- */
 function fetchJSON(url){var c=new AbortController();var t=setTimeout(function(){c.abort();},7000);
@@ -854,7 +918,7 @@ renderHero();restartHero();renderFilters();renderCurated();
 renderGrid(document.getElementById("trendGrid"),TREND,true);
 renderGrid(document.getElementById("seasonGrid"),SEASON,false);
 renderWlCount();renderContinue();
-loadCovers();loadTrending();loadSeason();loadTop();
+loadCovers();loadTrending();loadSeason();loadTop();initInfinite();
 </script>
 </body>
 </html>
