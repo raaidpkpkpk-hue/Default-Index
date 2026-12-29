@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Default Index — a hand-picked directory of links: AI, anime, entertainment, sports, games, streams and tools.">
+<link rel="icon" href="data:,">
+<title>Default Index</title>
+<style>
+*{box-sizing:border-box}
+:root{--line:#dddddd;--mut:#555555;--pink2:#0645ad;--gold:#7a5b00;--vio:#0645ad}
+body{margin:0;background:#ffffff;color:#111111;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+a{color:#0645ad}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+img{max-width:100%}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+.hidden{display:none!important}
+/* header */
+header{border-bottom:2px solid #111111;background:#fff}
+.hbar{padding:14px 0 10px}
+.toprow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-size:24px;font-weight:700;color:#111111;text-decoration:none;letter-spacing:-.01em}
+.logo:hover{text-decoration:underline}
+.search{flex:1;min-width:180px;max-width:380px;margin-left:auto;display:flex;gap:6px}
+.search input{flex:1;padding:7px 10px;border:1px solid #999999;border-radius:3px;font:inherit;color:#111;background:#fff;outline:none}
+.search input:focus{border-color:#111111}
+.toplinks{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.toplinks a{color:#0645ad}
+.sites{position:relative}
+.panel{position:absolute;left:0;top:calc(100% + 6px);width:min(320px,88vw);background:#fff;border:1px solid #999999;padding:10px 14px;display:none;z-index:70}
+.panel.open{display:block}
+.panel h4{margin:4px 0 8px;font-size:13px;color:#555;font-weight:700}
+.site{display:block;padding:7px 0;border-top:1px solid #eeeeee;color:#111;text-decoration:none}
+.site b{color:#0645ad;font-weight:600}
+.site:hover b{text-decoration:underline}
+.site small{display:block;color:#555}
+.site .now{font-size:12px;color:#555;font-style:italic}
+nav.main{display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+nav.main button{color:#0645ad;font-size:14.5px;padding:2px 0}
+nav.main button:hover{text-decoration:underline}
+nav.main button.on{color:#111111;font-weight:700;text-decoration:underline}
+/* intro */
+.intro{padding:26px 0 4px}
+.intro h1{font-size:30px;margin:0 0 8px;letter-spacing:-.01em}
+.intro p{margin:0 0 14px;color:#333;max-width:640px}
+.intro .quick{display:flex;gap:18px;flex-wrap:wrap}
+.btn{display:inline-block;padding:8px 16px;border:1px solid #111111;background:#111111;color:#ffffff;text-decoration:none;font-weight:600;border-radius:3px;min-height:38px}
+.btn:hover{background:#333333}
+.btn.ghost{background:#ffffff;color:#111111}
+.btn.ghost:hover{background:#f2f2f2}
+.btn.small{padding:6px 12px;min-height:34px;font-size:14px}
+/* sections */
+section{padding:24px 0 4px}
+.shead{border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:12px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.shead h2{font-size:20px;margin:0}
+.shead p{color:var(--mut);margin:0;font-size:14px}
+.shead .live{margin-left:auto;font-size:13px;color:var(--mut)}
+h3.sub{font-size:16px;margin:20px 0 8px}
+/* category index */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));column-gap:28px}
+.tile{display:block;width:100%;text-align:left;padding:9px 0;border-bottom:1px solid #eeeeee}
+.tile b{color:#0645ad;font-size:16px;font-weight:600}
+.tile:hover b{text-decoration:underline}
+.tile small{display:block;color:#555;font-size:13.5px;margin-top:1px}
+/* link rows */
+.linkgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:36px}
+.lcard{position:relative;display:block;padding:9px 44px 9px 0;border-bottom:1px solid #eeeeee;color:#111;text-decoration:none}
+.lcard b{color:#0645ad;font-weight:600;font-size:15.5px}
+.lcard:hover b{text-decoration:underline}
+.lcard small{display:block;color:#555;font-size:13.5px}
+.lcard .cat{color:#777;font-size:12.5px}
+.lcard .del{position:absolute;top:8px;right:0;color:#999;font-size:16px;padding:2px 6px;line-height:1}
+.addform{display:flex;gap:8px;flex-wrap:wrap;border:1px solid var(--line);padding:14px;background:#fafafa}
+.addform input,.addform select{padding:8px 10px;border:1px solid #999999;border-radius:3px;font:inherit;background:#fff;color:#111;flex:1 1 160px;min-width:0}
+.empty{border:1px dashed #bbbbbb;padding:26px 18px;text-align:center;color:#555}
+.empty b{color:#111;display:block;margin-bottom:5px;font-size:16px}
+/* anime */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{padding:5px 12px;border:1px solid #999999;border-radius:3px;color:#111;background:#fff;font-size:14px}
+.filters button.on{background:#111111;color:#fff;border-color:#111111}
+.hero{border:1px solid var(--line);background:#fafafa;padding:20px;margin:16px 0 4px;position:relative}
+.hero .bgimg,.hero .shade{display:none}
+.kicker{font-size:13px;color:#555}
+.hero h1{font-size:26px;margin:4px 0 8px}
+.hero p{color:#333;margin:0 0 12px;max-width:620px}
+.meta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;font-size:13.5px;color:#444}
+.chip.score{color:var(--gold);font-weight:700}
+.hero-dots{display:flex;gap:6px;margin-top:16px}
+.hero-dots button{width:22px;height:4px;background:#cccccc;padding:0}
+.hero-dots button.on{background:#111111}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px}
+.card{background:#fff;border:1px solid var(--line);padding:0;text-align:left;width:100%;display:block}
+.card:hover{border-color:#999999}
+.poster{aspect-ratio:3/4.1;position:relative;display:flex;align-items:flex-end;padding:12px;overflow:hidden;background:#f0f0f0}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster .pt{position:relative;font-weight:700;font-size:17px;line-height:1.25;color:#222}
+.poster .rank,.poster .sc{position:absolute;top:8px;z-index:2;background:#ffffff;border:1px solid #cccccc;padding:1px 7px;font-size:12.5px;font-weight:700}
+.poster .rank{left:8px}.poster .sc{right:8px;color:var(--gold)}
+.poster .play{position:absolute;inset:0;display:none;place-items:center;background:rgba(0,0,0,.35);z-index:2}
+.card:hover .play{display:grid}
+.play i{width:44px;height:44px;border-radius:50%;background:#ffffff;color:#111;display:grid;place-items:center;font-style:normal;font-size:16px;padding-left:3px}
+.cbody{display:block;padding:10px 11px 12px}
+.cbody b{display:block;font-size:14.5px;line-height:1.3;min-height:38px}
+.cbody small{color:var(--mut);font-size:12.5px;display:block}
+.crow{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.add{width:30px;height:30px;border:1px solid #999999;display:grid;place-items:center;font-size:16px;color:#0645ad;flex:none;background:#fff}
+.add.in{background:#111111;color:#fff;border-color:#111111}
+.prog{display:block;height:5px;background:#e5e5e5;overflow:hidden;margin:9px 0 5px}
+.prog i{display:block;height:100%;background:#111111}
+/* library */
+.drop{border:1.5px dashed #999999;padding:30px 18px;text-align:center;background:#fafafa}
+.drop.over{border-color:#111111;background:#f2f2f2}
+.drop b{font-size:17px;display:block;margin:6px 0 5px}
+.drop p{color:#555;margin:0 auto 16px;max-width:540px}
+.drop .btn{margin:3px}
+.playerbox{display:none;margin-top:16px;background:#000;border:1px solid #999999}
+.playerbox.open{display:block}
+.playerbox video{width:100%;max-height:68vh;display:block;background:#000}
+.pbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px;background:#fff}
+.pbar .now{font-weight:600;margin-right:auto;font-size:14.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbar button,.pbar select{padding:6px 12px;border:1px solid #999999;border-radius:3px;background:#fff;font-size:13.5px;color:#111}
+.eps{display:grid;margin-top:14px}
+.ep{display:flex;align-items:center;gap:12px;border-bottom:1px solid #eeeeee;padding:10px 2px;text-align:left;width:100%}
+.ep:hover{background:#fafafa}
+.ep.playing{background:#f2f2f2}
+.ep .n{width:32px;height:32px;border:1px solid #999999;display:grid;place-items:center;font-weight:700;flex:none;background:#fff}
+.ep .t{flex:1;min-width:0}.ep .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+.ep .t small{color:var(--mut)}
+.ep .x{color:#999;padding:6px 9px}
+/* detail */
+.modal{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:none;overflow-y:auto;padding:20px 12px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.modal.open{display:block}
+.sheet{max-width:820px;margin:0 auto;background:#fff;border:1px solid #999999;position:relative}
+.sheet .top{position:relative;padding:22px 24px 6px;background:#fff}
+.sheet .top img,.sheet .top .shade{display:none}
+.sheet h2{font-size:28px;margin:4px 0 10px;line-height:1.15}
+.close{position:absolute;top:12px;right:12px;z-index:3;width:36px;height:36px;border:1px solid #999999;background:#fff;font-size:15px}
+.sbody{padding:8px 24px 26px}
+.sbody p{color:#333}
+.watchlinks{display:flex;gap:8px;flex-wrap:wrap}
+.watchlinks a{padding:10px 16px;border:1px solid #999999;color:#0645ad;text-decoration:none;font-size:15px;background:#fff}
+.watchlinks a:hover{text-decoration:underline}
+.watchlinks.big{gap:10px}
+.watchlinks.big a{padding:15px 22px;border:2px solid #111;color:#111;font-size:17px;font-weight:700;background:#fff}
+.watchlinks.big a:hover{background:#111;color:#fff;text-decoration:none}
+.watchlinks.big a.info{padding:10px 14px;border:1px solid #999999;color:#0645ad;font-size:14px;font-weight:400}
+.watchlinks.big a.info:hover{background:#fff;color:#0645ad;text-decoration:underline}
+.epwatchtitle{font-size:21px;margin:6px 0 10px}
+.track{display:flex;gap:16px;flex-wrap:wrap;align-items:center;border:1px solid var(--line);background:#fafafa;padding:14px}
+.track .step{display:flex;align-items:center;gap:10px}
+.track .step button{width:36px;height:36px;border:1px solid #999999;background:#fff;font-size:18px;font-weight:700}
+.track .count{font-size:17px;font-weight:700;min-width:92px;text-align:center}
+.track select{padding:8px 10px;border:1px solid #999999;border-radius:3px;background:#fff;font:inherit}
+.track .prog{flex:1;min-width:130px;margin:0}
+footer{margin-top:48px;border-top:1px solid var(--line);padding:20px 0 40px;color:#555;font-size:13.5px}
+footer b{color:#111}
+.toast{position:fixed;left:50%;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);background:#111111;color:#fff;padding:11px 18px;border-radius:3px;z-index:120;transition:transform .2s;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+
+/* episode selector + live search */
+.epbox{border:1px solid var(--line);background:#fafafa;padding:14px;margin:14px 0}
+.epbox .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.epbox input,.epbox select{padding:8px 10px;border:1px solid #999999;border-radius:3px;font:inherit;background:#fff;color:#111}
+.epbox input{width:110px}
+.epgrid{display:flex;flex-wrap:wrap;gap:6px;max-height:240px;overflow-y:auto;padding:2px}
+.epgrid button{min-width:46px;padding:7px 8px;border:1px solid #cccccc;background:#fff;font-size:13.5px;border-radius:3px}
+.epgrid button:hover{border-color:#111}
+.epgrid button.on{background:#111;color:#fff;border-color:#111;font-weight:700}
+.epgrid button.watched{background:#eeeeee;color:#555}
+.epnote{font-size:13px;color:#555;margin:8px 0 0}
+.dubbox{border:1px solid var(--line);padding:12px 14px;margin:14px 0;background:#fff;font-size:14px}
+.dubbox b{display:block;margin-bottom:4px}
+.loadmore{display:block;margin:18px auto 6px}
+.livehead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.livehead small{color:#555}
+@media(max-width:640px){
+  .linkgrid{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px 10px}
+  .search{max-width:none;flex-basis:100%;margin-left:0}
+  .sbody{padding:8px 16px 22px}.sheet .top{padding:18px 16px 4px}
+  .intro h1{font-size:26px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap hbar">
+  <div class="toprow">
+    <a class="logo" href="#" onclick="go('home');return false">Default Index</a>
+    <div class="search"><input id="q" type="search" placeholder="Search everything — anime, movies, games, books, places…" aria-label="Search links and anime"></div>
+  </div>
+  <div class="toplinks">
+    <span class="sites">
+      <a href="#" id="sitesBtn" aria-haspopup="true">My Sites &#9662;</a>
+      <span class="panel" id="sitesPanel"><h4>Rida's sites</h4>
+        <a class="site" href="https://jakobegames.cc.cd/" target="_blank" rel="noopener"><b>Jakobe Games</b><small>2,000 free games</small></a>
+        <a class="site" href="https://theaihorizon.cc.cd/" target="_blank" rel="noopener"><b>The AI Horizon</b><small>AI tools &amp; news</small></a>
+        <a class="site" href="https://aboutgta6.cc.cd/" target="_blank" rel="noopener"><b>About GTA 6</b><small>All about GTA VI</small></a>
+        <a class="site" href="https://openupscaler.cc.cd/" target="_blank" rel="noopener"><b>Open Upscaler</b><small>Free AI photo upscaler</small></a>
+        <a class="site" href="https://violetvideo.cc.cd/" target="_blank" rel="noopener"><b>VioletVideo</b><small>Video upscaler studio</small></a>
+        <a class="site" href="#" onclick="return false"><b>Default Index</b><small>Links, anime, games, tools</small><span class="now">You are here</span></a>
+      </span>
+    </span>
+    <a href="https://mail.google.com/mail/?view=cm&fs=1&to=raaidpkpkpk%40gmail.com&su=Support%20Default%20Index%20-%20Buy%20me%20a%20coffee" target="_blank" rel="noopener">Buy me a coffee</a>
+    <a href="https://github.com/raaidpkpkpk-hue" target="_blank" rel="noopener">GitHub</a>
+  </div>
+  <nav class="main" id="nav"><button data-v="home" class="on">Home</button><button data-v="anime">Anime</button><button data-v="AI">AI</button><button data-v="Movies/TV">Movies/TV</button><button data-v="Music">Music</button><button data-v="Sports">Sports</button><button data-v="Games">Games</button><button data-v="Streams">Streams</button><button data-v="News">News</button><button data-v="Coding">Coding</button><button data-v="Design">Design</button><button data-v="Study">Study</button><button data-v="Money">Money</button><button data-v="Health">Health</button><button data-v="Travel">Travel</button><button data-v="Food">Food</button><button data-v="Shopping">Shopping</button><button data-v="Social">Social</button><button data-v="Tools">Tools</button></nav>
+</div></header>
+
+<main class="wrap">
+  <!-- HOME -->
+  <div id="view-home">
+    <div class="intro">
+      <h1>Default Index</h1>
+      <p>One index for everything. Search millions of anime, movies, songs, games, books, places, recipes, code and articles live — plus hand-picked links for AI, sports, streaming, news, study, money, travel, food, shopping and more.</p>
+      <div class="quick">
+        <button class="btn" onclick="go('anime')">Every anime — episodes &amp; where to watch</button>
+        <a class="btn ghost" href="https://jakobegames.cc.cd/" target="_blank" rel="noopener">Play 2,000 free games</a>
+      </div>
+    </div>
+    <section><div class="shead"><h2>Categories</h2><p>Browse the index</p></div><div class="tiles" id="tiles"></div></section>
+    <section><div class="shead"><h2>★ Featured</h2><p>Hand-picked by Raaid</p></div><div class="linkgrid" id="featuredGrid"></div></section>
+    <section id="favSec" class="hidden"><div class="shead"><h2>★ Favorites</h2><p>Star any card to pin it here</p></div><div class="linkgrid" id="favGrid"></div></section>
+    <section><div class="shead"><h2>My links</h2><p>Add your own — saved on this device</p></div>
+      <form class="addform" id="addForm">
+        <input id="alName" required maxlength="60" placeholder="Name, e.g. My channel">
+        <input id="alUrl" required placeholder="https://example.com">
+        <select id="alCat"><option>AI</option><option>Anime</option><option>Movies/TV</option><option>Music</option><option>Sports</option><option>Games</option><option>Streams</option><option>News</option><option>Coding</option><option>Design</option><option>Study</option><option>Money</option><option>Health</option><option>Travel</option><option>Food</option><option>Shopping</option><option>Social</option><option>Tools</option></select>
+        <input id="alDesc" maxlength="90" placeholder="Short description (optional)">
+        <button class="btn small" type="submit">＋ Add link</button>
+      </form>
+      <div class="linkgrid" id="myLinks" style="margin-top:14px"></div>
+    </section>
+  </div>
+  <div id="view-cat" class="hidden"><section><div class="shead"><h2 id="catTitle"></h2><p id="catDesc"></p></div>
+    <form class="addform" id="catSearchForm" style="margin-bottom:16px"><input id="catQ" placeholder="Search millions live in this category…"><button class="btn small" type="submit">Search live</button></form>
+    <div class="linkgrid" id="catLive"></div><h3 class="sub">Hand-picked links</h3><div class="linkgrid" id="catGrid"></div></section></div>
+  <div id="view-search" class="hidden"><section><div class="shead"><h2 id="gTitle">Search</h2><button class="btn ghost small" onclick="clearSearch();go('home')">Clear search</button></div>
+    <h3 class="sub" id="gLinksH">Links</h3><div class="linkgrid" id="gLinks"></div>
+    <h3 class="sub">Anime <small id="gAnimeNote" style="color:#555;font-weight:400"></small></h3><div class="grid" id="gAnime"></div><button class="btn ghost small loadmore hidden" id="animeMore" onclick="loadMoreAnime()">Load more anime</button>
+    <h3 class="sub">Live from the web <small style="color:#555;font-weight:400">movies, music, games, books, places, code, recipes &amp; more</small></h3><div class="linkgrid" id="gLive"></div></section></div>
+
+  <!-- ANIME -->
+  <div id="view-discover" class="hidden">
+    <section style="padding-bottom:0"><div class="shead"><h2>▶ Anime</h2><p>Every anime ever made — pick any episode, sub or dub, then watch legally</p></div><div class="filters"><button class="on" onclick="go('anime')">Discover</button><button onclick="go('curated')">★ 50 Essentials</button><button onclick="go('watchlist')">Watchlist <span id="wlCount"></span></button><button onclick="go('library')">My Library</button></div></section>
+    <div class="hero" id="hero"></div>
+    <section id="continueSec" class="hidden"><div class="shead"><h2>▶ Continue tracking</h2><p>Pick up right where you left off</p></div><div class="grid" id="continueGrid"></div></section>
+    <section><div class="shead"><h2>Trending now</h2><p>What everyone is watching</p><span class="live" id="trendNote"></span></div><div class="grid" id="trendGrid"></div></section>
+    <section><div class="shead"><h2>All anime</h2><p>Top rated of all time — keep loading, it never ends</p><span class="live" id="topNote"></span></div><div class="grid" id="topGrid"></div><button class="btn ghost small loadmore" id="topMore" onclick="loadTop()">Load more anime</button></section>
+    <section><div class="shead"><h2 id="seasonTitle">Seasonal picks</h2><p id="seasonName">Hand-picked favourites while live season data loads</p><span class="live" id="seasonNote"></span></div><div class="grid" id="seasonGrid"></div></section>
+  </div>
+
+  <!-- CURATED -->
+  <div id="view-curated" class="hidden">
+    <section><div class="shead"><h2>★ 50 Anime Essentials</h2><p>One Piece, Naruto, Bleach, Vinland Saga &amp; the greatest ever made — tap any title, pick an episode, and watch it legally.</p></div>
+    <div class="filters" id="filters"></div><div class="grid" id="curatedGrid"></div></section>
+  </div>
+
+  <!-- WATCHLIST -->
+  <div id="view-watchlist" class="hidden">
+    <section><div class="shead"><h2>My Watchlist</h2><p>Saved on this device, with your episode progress</p></div><div id="wlBody"></div></section>
+  </div>
+
+  <!-- LIBRARY -->
+  <div id="view-library" class="hidden">
+    <section><div class="shead"><h2>My Library</h2><p>Play video files from your own device, right here</p></div>
+      <div class="drop" id="drop">
+        <b>Drop your episode files here</b>
+        <p>Select videos you own — MP4, WebM, MOV and more. They play in the Default Index player with an episode list, subtitles and resume. Files never leave your device; nothing is uploaded or hosted.</p>
+        <button class="btn" onclick="document.getElementById('fileIn').click()">＋ Add video files</button>
+        <button class="btn ghost" onclick="document.getElementById('subIn').click()">Add subtitles (.srt / .vtt)</button>
+        <input type="file" id="fileIn" accept="video/*,.mkv" multiple hidden>
+        <input type="file" id="subIn" accept=".srt,.vtt" hidden>
+      </div>
+      <div class="playerbox" id="playerBox">
+        <video id="vid" controls playsinline></video>
+        <div class="pbar"><span class="now" id="nowPlaying"></span>
+          <button onclick="stepEp(-1)">⏮ Prev</button><button onclick="stepEp(1)">Next ⏭</button>
+          <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+          <button onclick="pip()">⧉ PiP</button><button onclick="fs()"> Fullscreen</button>
+        </div>
+      </div>
+      <div class="eps" id="epList"></div>
+    </section>
+  </div>
+
+  <footer>
+    <b>Default Index</b> — a hand-picked link directory by Raaid, Kerala.<br>
+    Anime data loads live from AniList and Jikan (MyAnimeList) — search reaches the full database, not just the 50 essentials. Episode buttons take you to that exact episode on legal platforms (Crunchyroll, Netflix, Prime Video, HIDIVE and official streaming links). Default Index does not host episodes. Other live search uses Wikipedia, Open Library, iTunes, TVMaze, GitHub, CheapShark, TheMealDB, CoinGecko, OpenAlex and Open-Meteo.
+  </footer>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ---------- 50 curated essentials: [title, year, score, episodes, genres, malId, synopsis] ---------- */
+var CURATED=[
+["One Piece",1999,8.7,1120,"Action · Adventure",21,"Monkey D. Luffy sails with the Straw Hats to find the One Piece and become King of the Pirates."],
+["Naruto",2002,8.0,220,"Action · Shounen",20,"A loud ninja with a fox spirit inside him fights to earn his village's respect."],
+["Naruto: Shippuden",2007,8.7,500,"Action · Shounen",1735,"Naruto returns stronger to face the Akatsuki and save his friend Sasuke."],
+["Bleach",2004,8.2,366,"Action · Supernatural",269,"Ichigo Kurosaki becomes a Soul Reaper and defends the living from Hollows."],
+["Bleach: Thousand-Year Blood War",2022,9.0,52,"Action · Supernatural",41467,"The Quincy King returns after 1,000 years to annihilate the Soul Society."],
+["Vinland Saga",2019,8.8,48,"Action · Historical",37521,"Young Thorfinn grows up in a Viking warband, chasing revenge — then a reason to live."],
+["Attack on Titan",2013,9.1,89,"Action · Dark Fantasy",16498,"Humanity hides behind walls from man-eating Titans — until the wall falls."],
+["Demon Slayer",2019,8.7,55,"Action · Fantasy",38000,"Tanjiro hunts the demon who slaughtered his family and turned his sister."],
+["Jujutsu Kaisen",2020,8.6,47,"Action · Supernatural",40748,"Yuji swallows a cursed finger and joins sorcerers fighting curses."],
+["Death Note",2006,9.0,37,"Thriller · Psychological",1535,"A notebook that kills anyone whose name is written in it falls to a genius student."],
+["Fullmetal Alchemist: Brotherhood",2009,9.1,64,"Action · Adventure",5114,"Two brothers pay the price of alchemy and search for the Philosopher's Stone."],
+["Hunter x Hunter",2011,9.0,148,"Action · Adventure",11061,"Gon leaves home to become a Hunter and find the father who left him."],
+["Dragon Ball Z",1989,8.8,291,"Action · Shounen",813,"Goku and the Z Fighters defend Earth from Saiyans, Frieza, Cell and Buu."],
+["My Hero Academia",2016,8.4,159,"Action · Superhero",31964,"In a world of superpowers, powerless Deku inherits the strength of his hero."],
+["Chainsaw Man",2022,8.5,12,"Action · Dark Fantasy",44511,"Denji merges with his chainsaw devil dog and hunts devils for a better life."],
+["Spy x Family",2022,8.5,37,"Comedy · Slice of Life",50265,"A spy, an assassin and a telepath form a fake family — none know the truth."],
+["One Punch Man",2015,8.7,24,"Action · Comedy",30276,"Saitama defeats anything in one punch — and is bored out of his mind."],
+["Mob Psycho 100",2016,8.7,37,"Action · Comedy",32182,"A shy psychic teen tries to live normally while his power keeps exploding."],
+["Cowboy Bebop",1998,8.9,26,"Sci-Fi · Noir",1,"Bounty hunters drift through space chasing criminals and their pasts."],
+["Steins;Gate",2011,9.1,24,"Sci-Fi · Thriller",9253,"A microwave that sends texts to the past unravels time itself."],
+["Code Geass",2006,8.7,50,"Mecha · Strategy",1575,"Exiled prince Lelouch gains the power to command anyone — once."],
+["Neon Genesis Evangelion",1995,8.5,26,"Mecha · Psychological",30,"Teenagers pilot giant biomechs against Angels as the world ends slowly."],
+["Gurren Lagann",2007,8.7,27,"Mecha · Adventure",2001,"Two brothers drill through the ceiling of their underground world."],
+["Berserk",1997,8.7,25,"Dark Fantasy · Seinen",33,"Guts, the Black Swordsman, and the mercenary band that changed everything."],
+["Monster",2004,8.9,74,"Thriller · Seinen",19,"A doctor saves a boy who grows up to become a monster — then hunts him."],
+["Frieren: Beyond Journey's End",2023,9.3,28,"Fantasy · Drama",52991,"An elven mage outlives her hero party and learns what their journey meant."],
+["Solo Leveling",2024,8.6,25,"Action · Fantasy",52299,"The weakest hunter gains a system that lets him level up without limit."],
+["Kaiju No. 8",2024,8.4,23,"Action · Sci-Fi",52588,"A kaiju cleanup man turns into the very monster he used to mop up."],
+["Dandadan",2024,8.6,24,"Action · Comedy",57334,"A ghost believer and an alien believer dare each other — both are right."],
+["Re:Zero",2016,8.5,66,"Fantasy · Psychological",31240,"Subaru dies and loops back in time, remembering every brutal death."],
+["Sword Art Online",2012,7.6,96,"Action · VR World",11757,"Players trapped in a VR game where dying in-game means dying for real."],
+["Tokyo Ghoul",2014,8.0,48,"Horror · Dark Fantasy",22319,"Kaneki becomes half-ghoul and must survive Tokyo's hidden underworld."],
+["Black Clover",2017,8.2,170,"Action · Magic",34572,"Magicless Asta aims to become Wizard King through sheer grit."],
+["Fairy Tail",2009,8.0,328,"Action · Magic",6702,"Natsu and the Fairy Tail guild take jobs, brawl, and protect their family."],
+["Haikyuu!!",2014,8.7,85,"Sports · Volleyball",20583,"Short but explosive Hinata chases volleyball glory with his rival Kageyama."],
+["Blue Lock",2022,8.2,38,"Sports · Football",49596,"300 strikers locked in a facility; only the most egoistic survives."],
+["Slam Dunk",1993,8.7,101,"Sports · Basketball",170,"Delinquent Hanamichi joins the basketball team and falls for the game."],
+["Your Name",2016,8.9,1,"Romance · Film",32281,"Two strangers keep waking up in each other's bodies across time."],
+["Spirited Away",2001,8.6,1,"Fantasy · Film",199,"Chihiro works in a bathhouse for spirits to free her parents."],
+["A Silent Voice",2016,8.9,1,"Drama · Film",28851,"A former bully seeks forgiveness from the deaf girl he tormented."],
+["Violet Evergarden",2018,8.9,13,"Drama · Fantasy",33352,"A former child soldier writes letters to learn what 'I love you' means."],
+["Clannad: After Story",2008,9.0,24,"Drama · Romance",4181,"Tomoya and Nagisa face adulthood, family, loss and hope."],
+["Gintama",2006,9.0,367,"Comedy · Action",918,"A lazy samurai runs an odd-jobs shop in alien-occupied Edo."],
+["JoJo's Bizarre Adventure",2012,8.5,190,"Action · Supernatural",14719,"Generations of Joestars battle evil with bizarre powers called Stands."],
+["Dragon Ball Super",2015,8.3,131,"Action · Shounen",30694,"Goku reaches god-level power and faces universe-shaking tournaments."],
+["Boruto: Naruto Next Generations",2017,7.0,293,"Action · Shounen",34566,"Naruto's son Boruto tries to step out of his father's shadow."],
+["Dr. Stone",2019,8.3,57,"Sci-Fi · Adventure",38691,"Senku rebuilds civilisation with science after humanity turns to stone."],
+["The Promised Neverland",2019,8.5,23,"Thriller · Horror",37779,"Orphans discover their idyllic home is a farm — and they're the livestock."],
+["Parasyte: The Maxim",2014,8.5,24,"Horror · Sci-Fi",22535,"An alien parasite takes Shinichi's right hand instead of his brain."],
+["Made in Abyss",2017,8.7,25,"Adventure · Dark Fantasy",34599,"Riko descends into a beautiful, deadly abyss to find her mother."]
+].map(function(a,i){return{id:"mal"+a[5],mal:a[5],title:a[0],year:a[1],score:a[2],eps:a[3],genres:a[4],syn:a[6],cover:null,banner:null,links:null,rank:i+1,hue:(i*47)%360};});
+var byId={};CURATED.forEach(function(a){byId[a.id]=a;});
+
+/* ---------- storage (watchlist + tracker, on this device) ---------- */
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var WL=load("violetanime_watchlist",{}); /* id -> {title,cover,eps,watched,status} */
+function persistWL(){save("violetanime_watchlist",WL);renderWlCount();renderContinue();}
+function inWL(id){return !!WL[id];}
+function toggleWL(a){
+  if(WL[a.id]){delete WL[a.id];toast("Removed “"+a.title+"” from watchlist");}
+  else{WL[a.id]={title:a.title,cover:a.cover||null,eps:a.eps||0,watched:0,status:"Plan to watch",year:a.year||"",score:a.score||0,genres:a.genres||""};toast("Added “"+a.title+"” to your watchlist");}
+  persistWL();refreshCards();
+}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show");},2600);}
+
+/* ---------- cards ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function posterStyle(a){return "background:#f0f0f0";}
+function cardHTML(a,rank){
+  var w=WL[a.id],pct=w&&w.eps?Math.min(100,Math.round(w.watched/w.eps*100)):0;
+  return '<button class="card" data-open="'+a.id+'" aria-label="'+esc(a.title)+'">'
+  +'<span class="poster" style="'+posterStyle(a)+'">'
+  +(a.cover?'<img loading="lazy" src="'+esc(a.cover)+'" alt="'+esc(a.title)+' poster">':'<span class="pt">'+esc(a.title)+'</span>')
+  +(rank?'<span class="rank">#'+rank+'</span>':'')
+  +(a.score?'<span class="sc">★ '+Number(a.score).toFixed(1)+'</span>':'')
+  +'<span class="play"><i>▶</i></span></span>'
+  +'<span class="cbody"><b>'+esc(a.title)+'</b><small>'+esc([a.year,a.eps?a.eps+" eps":"",a.genres].filter(Boolean).join(" · "))+'</small>'
+  +(w&&w.watched?'<span class="prog"><i style="width:'+pct+'%"></i></span><small>Ep '+w.watched+(w.eps?" / "+w.eps:"")+' · '+esc(w.status)+'</small>':'')
+  +'<span class="crow"><small>'+(w?" In watchlist":"Tap for episodes")+'</small><span class="add'+(w?" in":"")+'" data-add="'+a.id+'" role="button" aria-label="Toggle watchlist">'+(w?"":"+")+'</span></span>'
+  +'</span></button>';
+}
+function renderGrid(el,list,ranked){el.innerHTML=list.length?list.map(function(a,i){return cardHTML(a,ranked?i+1:0);}).join(""):'<div class="empty"><b>Nothing here yet</b>Try another search.</div>';}
+function refreshCards(){renderCurated();renderGrid(document.getElementById("trendGrid"),TREND,true);renderGrid(document.getElementById("seasonGrid"),SEASON,false);if(TOP.length)renderGrid(document.getElementById("topGrid"),TOP,false);renderWatchlist();}
+
+/* ---------- views ---------- */
+var TREND=CURATED.slice(0,12),SEASON=CURATED.slice(24,36),SEARCH=null,TOP=[],topPage=0,searchPage=1,searchTotal=0,searchQ="";
+var CATS=["AI", "Movies/TV", "Music", "Sports", "Games", "Streams", "News", "Coding", "Design", "Study", "Money", "Health", "Travel", "Food", "Shopping", "Social", "Tools"];
+function show(id){["home","cat","search","discover","curated","watchlist","library"].forEach(function(x){document.getElementById("view-"+x).classList.toggle("hidden",x!==id);});}
+function go(v){
+  if(CATS.indexOf(v)>-1){renderCat(v);show("cat");}
+  else if(v==="anime")show("discover");
+  else{show(v);if(v==="watchlist")renderWatchlist();if(v==="home")renderMyLinks();}
+  document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("on",b.dataset.v===v||(v==="curated"||v==="watchlist"||v==="library")&&b.dataset.v==="anime");});
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.getElementById("nav").addEventListener("click",function(e){var b=e.target.closest("button[data-v]");if(b)go(b.dataset.v);});
+document.addEventListener("click",function(e){
+  var add=e.target.closest("[data-add]");
+  if(add){e.stopPropagation();var a=findAnime(add.dataset.add);if(a)toggleWL(a);return;}
+  var open=e.target.closest("[data-open]");
+  if(open){var b=findAnime(open.dataset.open);if(b)openDetail(b);}
+});
+function findAnime(id){
+  if(byId[id])return byId[id];
+  var all=TREND.concat(SEASON,TOP||[],SEARCH||[]);
+  for(var i=0;i<all.length;i++)if(all[i].id===id)return all[i];
+  if(WL[id])return{id:id,title:WL[id].title,cover:WL[id].cover,eps:WL[id].eps,year:WL[id].year,score:WL[id].score,genres:WL[id].genres,syn:"",hue:270};
+  return null;
+}
+
+/* ---------- hero ---------- */
+var HERO=[CURATED[0],CURATED[5],CURATED[6],CURATED[25],CURATED[4]],heroI=0,heroTimer=null;
+function renderHero(){
+  var a=HERO[heroI],h=document.getElementById("hero");
+  h.innerHTML=(a.banner||a.cover?'<img class="bgimg" src="'+esc(a.banner||a.cover)+'" alt="">':'')
+  +'<div class="shade"></div><div class="hero-in"><span class="kicker">Featured anime</span>'
+  +'<h1>'+esc(a.title)+'</h1><p>'+esc(a.syn)+'</p>'
+  +'<div class="meta"><span class="chip score">★ '+a.score.toFixed(1)+'</span><span class="chip">'+a.year+'</span><span class="chip">'+a.eps+' episodes</span><span class="chip">'+esc(a.genres)+'</span></div>'
+  +'<button class="btn" onclick="openDetail(HERO[heroI])">▶ Episodes &amp; watch</button> '
+  +'<button class="btn ghost" onclick="toggleWL(HERO[heroI]);renderHero()">'+(inWL(a.id)?" In watchlist":"＋ Watchlist")+'</button></div>'
+  +'<div class="hero-dots">'+HERO.map(function(_,i){return '<button aria-label="Featured '+(i+1)+'" class="'+(i===heroI?"on":"")+'" onclick="setHero('+i+')"></button>';}).join("")+'</div>';
+}
+function setHero(i){heroI=i;renderHero();restartHero();}
+function restartHero(){clearInterval(heroTimer);heroTimer=setInterval(function(){heroI=(heroI+1)%HERO.length;renderHero();},7000);}
+
+/* ---------- curated + filters ---------- */
+var FILTER="All";
+function renderFilters(){
+  var gs=["All","Action","Comedy","Drama","Fantasy","Sci-Fi","Sports","Thriller","Film"];
+  document.getElementById("filters").innerHTML=gs.map(function(g){return '<button class="'+(g===FILTER?"on":"")+'" onclick="setFilter(\''+g+'\')">'+g+'</button>';}).join("");
+}
+function setFilter(g){FILTER=g;renderFilters();renderCurated();}
+function renderCurated(){
+  var list=FILTER==="All"?CURATED:CURATED.filter(function(a){return a.genres.indexOf(FILTER)>-1;});
+  renderGrid(document.getElementById("curatedGrid"),list,false);
+}
+
+/* ---------- watchlist ---------- */
+function renderWlCount(){var n=Object.keys(WL).length;document.getElementById("wlCount").textContent=n?"("+n+")":"";}
+function renderContinue(){
+  var ids=Object.keys(WL).filter(function(id){return WL[id].watched>0&&WL[id].status!=="Completed";});
+  document.getElementById("continueSec").classList.toggle("hidden",!ids.length);
+  if(ids.length)renderGrid(document.getElementById("continueGrid"),ids.map(findAnime).filter(Boolean),false);
+}
+function renderWatchlist(){
+  var ids=Object.keys(WL),el=document.getElementById("wlBody");
+  if(!ids.length){el.innerHTML='<div class="empty"><b>Your watchlist is empty</b>Tap ＋ on any anime — One Piece, Vinland Saga, anything — and it will live here with your episode progress.<br><br><button class="btn small" onclick="go(\'curated\')">Browse the 50 Essentials</button></div>';return;}
+  el.innerHTML='<div class="grid">'+ids.map(function(id){return cardHTML(findAnime(id),0);}).join("")+'</div>';
+}
+
+/* ---------- detail + episodes + tracker ---------- */
+var current=null;
+function providerLinks(a,ep){
+  var t=a.title,q=encodeURIComponent(t),qe=encodeURIComponent(t+(ep?" episode "+ep:"")),out=[];
+  (a.links||[]).forEach(function(l){out.push('<a href="'+esc(l.url)+'" target="_blank" rel="noopener">\u25b6 '+esc(l.site)+(ep?" — Ep "+ep:"")+'</a>');});
+  out.push('<a href="https://www.crunchyroll.com/search?q='+qe+'" target="_blank" rel="noopener">\u25b6 Crunchyroll'+(ep?" Ep "+ep:"")+'</a>');
+  out.push('<a href="https://www.netflix.com/search?q='+q+'" target="_blank" rel="noopener">\u25b6 Netflix</a>');
+  out.push('<a href="https://www.primevideo.com/search?phrase='+qe+'" target="_blank" rel="noopener">\u25b6 Prime Video'+(ep?" Ep "+ep:"")+'</a>');
+  out.push('<a href="https://www.hidive.com/search?q='+q+'" target="_blank" rel="noopener">\u25b6 HIDIVE</a>');
+  out.push('<a class="info" href="https://www.justwatch.com/in/search?q='+q+'" target="_blank" rel="noopener">JustWatch — all legal platforms \u2197</a>');
+  if(a.mal)out.push('<a class="info" href="https://myanimelist.net/anime/'+a.mal+'" target="_blank" rel="noopener">MyAnimeList \u2197</a>');
+  if(a.anilist)out.push('<a class="info" href="https://anilist.co/anime/'+a.anilist+'" target="_blank" rel="noopener">AniList \u2197</a>');
+  return out.join("");
+}
+function watchLinks(a){return providerLinks(a,0);}
+/* ---------- episode selector: every anime, every episode ---------- */
+var epSel=0,epTitles={},epPageLoaded=0;
+function epTotal(a){return a.eps||(a.nextEp?a.nextEp-1:0)||(WL[a.id]&&WL[a.id].eps)||0;}
+function epBoxHTML(a){
+  var total=epTotal(a),w=WL[a.id],start=w&&w.watched?w.watched+1:1;
+  if(total&&start>total)start=total;
+  var ranges="";
+  if(total>100){for(var r=1;r<=total;r+=100)ranges+='<option value="'+r+'">'+r+'–'+Math.min(r+99,total)+'</option>';}
+  return '<h3 class="sub">Episodes'+(total?' — '+total+' total':'')+(a.status==="RELEASING"?' · still airing':'')+'</h3>'
+  +'<div class="epbox"><div class="row"><label>Episode <input id="epNum" type="number" min="1" '+(total?'max="'+total+'" ':'')+'value="'+start+'"></label>'
+  +'<button class="btn small" onclick="selectEp(+document.getElementById(\'epNum\').value)">Go to episode</button>'
+  +(ranges?'<select id="epRange" onchange="renderEpGrid(+this.value)" aria-label="Episode range">'+ranges+'</select>':'')
+  +'<span class="epnote" id="epNote">Pick an episode — watch links below jump to it on legal platforms.</span></div>'
+  +'<div class="epgrid" id="epGrid"></div>'
+  +'<div id="epWatch" style="margin-top:12px"></div></div>'
+  +'<div class="dubbox" id="dubBox"><b>Sub / Dub</b><span id="dubInfo">Checking available dub languages…</span><br><span style="color:#555">Subtitles (sub) are standard on Crunchyroll, Netflix and Prime Video. Dub availability varies by country — open a platform above and check its audio options for this title.</span></div>';
+}
+function renderEpGrid(from){
+  var a=current,total=epTotal(a),grid=document.getElementById("epGrid");if(!grid)return;
+  var end=total?Math.min(from+99,total):from+49,w=WL[a.id],watched=w?w.watched:0,html="";
+  for(var n=from;n<=end;n++){
+    var t=epTitles[n];
+    html+='<button class="'+(n===epSel?"on":n<=watched?"watched":"")+'" onclick="selectEp('+n+')" title="'+esc(t||("Episode "+n))+'">'+n+'</button>';
+  }
+  grid.innerHTML=html||'<span class="epnote">Episode count unknown yet — type an episode number above.</span>';
+  var sel=document.getElementById("epRange");if(sel)sel.value=String(from);
+  loadEpTitles(from);
+}
+function loadEpTitles(from){
+  var a=current;if(!a.mal)return;
+  var page=Math.floor((from-1)/100)+1;if(epPageLoaded===page)return;epPageLoaded=page;
+  fetch("https://api.jikan.moe/v4/anime/"+a.mal+"/episodes?page="+page).then(function(r){return r.ok?r.json():null;}).then(function(j){
+    if(!j||!j.data||current!==a)return;
+    j.data.forEach(function(e){if(e.mal_id)epTitles[e.mal_id]=e.title||"";});
+    if(j.pagination&&j.pagination.items&&j.pagination.items.total&&!a.eps){a.eps=j.pagination.items.total;}
+    var note=document.getElementById("epNote");
+    var first=j.data.filter(function(e){return e.mal_id>=from;})[0];
+    if(note&&first&&first.title)note.textContent="Ep "+first.mal_id+": "+first.title+" — tap any number.";
+    renderEpGrid(from);
+  }).catch(function(){});
+}
+function selectEp(n){
+  var a=current,total=epTotal(a);
+  if(!n||n<1)n=1;if(total&&n>total)n=total;
+  epSel=n;
+  var inp=document.getElementById("epNum");if(inp)inp.value=n;
+  renderEpGrid(Math.floor((n-1)/100)*100+1);
+  var t=epTitles[n];
+  document.getElementById("epWatch").innerHTML='<div class="epwatchtitle"><b>▶ Watch Episode '+n+(t?': '+esc(t):'')+'</b></div>'
+   +'<div class="watchlinks big">'+providerLinks(a,n)+'</div>'
+   +'<p class="epnote"><button class="btn ghost small" onclick="markWatchedTo('+n+')">Mark watched up to Ep '+n+'</button></p>';
+}
+function markWatchedTo(n){ensureWL();WL[current.id].watched=n;if(WL[current.id].eps&&n>=WL[current.id].eps)WL[current.id].status="Completed";else WL[current.id].status="Watching";persistWL();paintTracker();refreshCards();toast("Progress saved — Ep "+n);}
+function loadDubInfo(a){
+  var el=document.getElementById("dubInfo");if(!el)return;
+  if(!a.mal){el.textContent="Dub info loads for titles in the MyAnimeList database.";return;}
+  fetch("https://api.jikan.moe/v4/anime/"+a.mal+"/characters").then(function(r){return r.ok?r.json():null;}).then(function(j){
+    if(!j||!j.data||current!==a)return;
+    var langs={};
+    j.data.slice(0,25).forEach(function(c){(c.voice_actors||[]).forEach(function(v){if(v.language)langs[v.language]=1;});});
+    var list=Object.keys(langs).sort();
+    var el2=document.getElementById("dubInfo");if(!el2)return;
+    el2.textContent=list.length?("Voice cast found in: "+list.join(", ")+". English/Hindi dub exists if listed — check your platform's audio menu."):"No dub cast listed yet — likely sub only, or dub not announced.";
+  }).catch(function(){var e2=document.getElementById("dubInfo");if(e2)e2.textContent="Could not check dub languages right now.";});
+}
+function openDetail(a){
+  current=a;var w=WL[a.id];
+  document.getElementById("sheet").innerHTML=
+   '<div class="top" style="'+posterStyle(a)+'">'+(a.banner||a.cover?'<img src="'+esc(a.banner||a.cover)+'" alt="">':'')+'<div class="shade"></div>'
+  +'<button class="close" onclick="closeDetail()" aria-label="Close"></button>'
+  +'<div class="top-in"><span class="kicker">'+esc(a.genres||"Anime")+'</span><h2>'+esc(a.title)+'</h2>'
+  +'<div class="meta" style="margin:0">'+(a.score?'<span class="chip score">★ '+Number(a.score).toFixed(1)+'</span>':'')+(a.year?'<span class="chip">'+a.year+'</span>':'')+(a.eps?'<span class="chip">'+a.eps+' episodes</span>':'')+'</div></div></div>'
+  +'<div class="sbody">'
+  +epBoxHTML(a)
+  +(a.syn?'<p>'+esc(a.syn)+'</p>':'')
+  +'<button class="btn small" onclick="toggleWL(current);openDetail(current)">'+(w?" In your watchlist — tap to remove":"＋ Add to watchlist")+'</button>'
+  +'<h3 class="sub"> Where to watch legally</h3><div class="watchlinks big">'+watchLinks(a)+'</div>'
+  +'<h3 class="sub"> Episode tracker</h3><div class="track">'
+  +'<div class="step"><button onclick="bumpEp(-1)" aria-label="One episode less">−</button><span class="count" id="epCount"></span><button onclick="bumpEp(1)" aria-label="One episode more">＋</button></div>'
+  +'<div class="prog"><i id="epBar"></i></div>'
+  +'<select id="epStatus" onchange="setStatus(this.value)">'+["Plan to watch","Watching","Completed","Paused","Dropped"].map(function(s){return '<option'+(w&&w.status===s?" selected":"")+'>'+s+'</option>';}).join("")+'</select>'
+  +'</div><p style="color:var(--mut);font-size:13px">Progress saves automatically on this device. Got your own episode files? Play them in <a href="#" style="color:var(--pink2);font-weight:700" onclick="closeDetail();go(\'library\');return false">My Library</a>.</p>'
+  +'</div>';
+  document.getElementById("modal").classList.add("open");
+  document.body.style.overflow="hidden";
+  paintTracker();
+  epSel=0;epTitles={};epPageLoaded=0;
+  (a.streamEps||[]).forEach(function(e,i){var m=String(e.title||"").match(/episode\s*(\d+)/i);if(m)epTitles[+m[1]]=e.title;});
+  var w0=WL[a.id];selectEp(w0&&w0.watched?w0.watched+1:1);
+  loadDubInfo(a);
+  if(!a.links||!a.eps)fetchDetail(a);
+}
+function paintTracker(){
+  var w=WL[current.id],watched=w?w.watched:0,total=(w&&w.eps)||current.eps||0;
+  var c=document.getElementById("epCount");if(!c)return;
+  c.textContent="Ep "+watched+(total?" / "+total:"");
+  document.getElementById("epBar").style.width=(total?Math.min(100,watched/total*100):0)+"%";
+}
+function ensureWL(){if(!WL[current.id]){WL[current.id]={title:current.title,cover:current.cover||null,eps:current.eps||0,watched:0,status:"Watching",year:current.year||"",score:current.score||0,genres:current.genres||""};}}
+function bumpEp(d){ensureWL();var w=WL[current.id];w.watched=Math.max(0,Math.min(w.eps||9999,w.watched+d));if(w.eps&&w.watched>=w.eps)w.status="Completed";else if(w.watched>0&&w.status==="Plan to watch")w.status="Watching";persistWL();paintTracker();var s=document.getElementById("epStatus");if(s)s.value=w.status;refreshCards();}
+function setStatus(s){ensureWL();WL[current.id].status=s;if(s==="Completed"&&WL[current.id].eps)WL[current.id].watched=WL[current.id].eps;persistWL();paintTracker();refreshCards();}
+function closeDetail(){document.getElementById("modal").classList.remove("open");document.getElementById("sheet").innerHTML="";document.body.style.overflow="";refreshCards();}
+document.getElementById("modal").addEventListener("click",function(e){if(e.target===this)closeDetail();});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){closeDetail();document.getElementById("sitesPanel").classList.remove("open");}
+  if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();document.getElementById("q").focus();}
+});
+
+/* ---------- AniList public data (covers, trending, season, search) ---------- */
+var FIELDS="id idMal title{romaji english} coverImage{extraLarge large} bannerImage averageScore episodes seasonYear format status genres description(asHtml:false) externalLinks{site url type} nextAiringEpisode{episode airingAt} streamingEpisodes{title url site}";
+function anilist(query,vars){
+  return fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query:query,variables:vars||{}})})
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){return j.data;});
+}
+function stripHTML(s){return String(s||"").replace(/<br\s*\/?>/gi," ").replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#0?39;|&apos;/g,"'").replace(/\s+/g," ").trim();}
+function fromAniList(m){
+  return{id:"al"+m.id,anilist:m.id,mal:m.idMal||null,title:(m.title&&(m.title.english||m.title.romaji))||"Untitled",
+    year:m.seasonYear||"",score:m.averageScore?m.averageScore/10:0,eps:m.episodes||0,
+    genres:(m.genres||[]).slice(0,2).join(" · "),syn:stripHTML(m.description).slice(0,340),
+    cover:m.coverImage&&(m.coverImage.extraLarge||m.coverImage.large),banner:m.bannerImage,
+    links:(m.externalLinks||[]).filter(function(l){return l.type==="STREAMING";}).slice(0,6),status:m.status||"",nextEp:m.nextAiringEpisode?m.nextAiringEpisode.episode:0,streamEps:m.streamingEpisodes||[],
+    hue:(m.id*47)%360};
+}
+function titleMatch(a,b){function n(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");}var x=n(a),y=n(b);return x&&y&&(x.indexOf(y.slice(0,10))>-1||y.indexOf(x.slice(0,10))>-1);}
+function loadCovers(){
+  var ids=CURATED.map(function(a){return a.mal;});
+  anilist("query($ids:[Int]){Page(perPage:50){media(idMal_in:$ids,type:ANIME){"+FIELDS+"}}}",{ids:ids}).then(function(d){
+    (d.Page.media||[]).forEach(function(m){
+      var a=byId["mal"+m.idMal];if(!a)return;
+      var t=(m.title&&(m.title.english||m.title.romaji))||"";
+      if(!titleMatch(a.title,t)&&!titleMatch(a.title,m.title&&m.title.romaji))return;
+      var f=fromAniList(m);a.cover=f.cover;a.banner=f.banner;a.links=f.links;a.anilist=f.anilist;
+      if(f.syn&&f.syn.length>40)a.syn=f.syn;
+      if(WL[a.id]&&!WL[a.id].cover)WL[a.id].cover=f.cover;
+    });
+    persistWL();refreshCards();renderHero();
+  }).catch(function(){/* offline: plain title posters stay */});
+}
+function loadTrending(){
+  anilist("query{Page(perPage:12){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){"+FIELDS+"}}}").then(function(d){
+    TREND=d.Page.media.map(fromAniList);
+    document.getElementById("trendNote").textContent="Live from AniList";
+    renderGrid(document.getElementById("trendGrid"),TREND,true);
+  }).catch(function(){document.getElementById("trendNote").textContent="Curated picks";});
+}
+function loadSeason(){
+  var now=new Date(),mo=now.getMonth(),season=mo<3?"WINTER":mo<6?"SPRING":mo<9?"SUMMER":"FALL";
+  var seasonLabel=season.charAt(0)+season.slice(1).toLowerCase()+" "+now.getFullYear();
+  anilist("query($s:MediaSeason,$y:Int){Page(perPage:12){media(type:ANIME,season:$s,seasonYear:$y,sort:POPULARITY_DESC,isAdult:false){"+FIELDS+"}}}",{s:season,y:now.getFullYear()}).then(function(d){
+    if(d.Page.media&&d.Page.media.length){SEASON=d.Page.media.map(fromAniList);document.getElementById("seasonTitle").textContent="This season";document.getElementById("seasonName").textContent=seasonLabel+" — fresh episodes airing now";document.getElementById("seasonNote").textContent="Live from AniList";renderGrid(document.getElementById("seasonGrid"),SEASON,false);}
+  }).catch(function(){document.getElementById("seasonNote").textContent="Curated picks";});
+}
+function fetchDetail(a){
+  var q=a.anilist?"query($id:Int){Media(id:$id,type:ANIME){"+FIELDS+"}}":"query($s:String){Media(search:$s,type:ANIME){"+FIELDS+"}}";
+  var v=a.anilist?{id:a.anilist}:{s:a.title};
+  anilist(q,v).then(function(d){
+    if(!d.Media)return;var f=fromAniList(d.Media);
+    if(!a.anilist&&!titleMatch(a.title,f.title))return;
+    a.links=f.links;a.anilist=f.anilist;a.cover=a.cover||f.cover;a.banner=a.banner||f.banner;a.eps=a.eps||f.eps;a.status=f.status;a.nextEp=f.nextEp;a.streamEps=f.streamEps;if(f.mal)a.mal=a.mal||f.mal;
+    if(f.syn&&(!a.syn||f.syn.length>a.syn.length))a.syn=f.syn;
+    if(current===a&&document.getElementById("modal").classList.contains("open"))openDetail(a);
+    refreshCards();
+  }).catch(function(){});
+}
+/* search: AniList live, local fallback */
+var searchTimer=null;
+document.getElementById("q").addEventListener("input",function(){
+  var q=this.value.trim();clearTimeout(searchTimer);
+  if(q.length<2){if(SEARCH)go("home");SEARCH=null;return;}
+  searchTimer=setTimeout(function(){doSearch(q);},380);
+});
+function doSearch(q){
+  show("search");searchQ=q;searchPage=1;
+  document.getElementById("gTitle").textContent="Results for \u201C"+q+"\u201D";
+  var ql=q.toLowerCase();
+  var links=allLinks().filter(function(l){return (l.name+" "+l.desc+" "+l.cat).toLowerCase().indexOf(ql)>-1;});
+  document.getElementById("gLinksH").textContent="Hand-picked links ("+links.length+")";
+  document.getElementById("gLinks").innerHTML=links.length?links.map(linkCard).join(""):'<div class="empty"><b>No hand-picked links match</b>Live results below search the whole web.</div>';
+  document.getElementById("gAnime").innerHTML='<div class="empty"><b>Searching every anime…</b>Asking AniList for \u201C'+esc(q)+'\u201D</div>';
+  document.getElementById("animeMore").classList.add("hidden");
+  fetchAnimeSearch(q,1,false);
+  liveSearch(q,null,document.getElementById("gLive"));
+}
+function fetchAnimeSearch(q,page,append){
+  anilist("query($s:String,$p:Int){Page(page:$p,perPage:24){pageInfo{total hasNextPage} media(search:$s,type:ANIME,sort:SEARCH_MATCH,isAdult:false){"+FIELDS+"}}}",{s:q,p:page}).then(function(d){
+    var list=(d.Page.media||[]).map(fromAniList);
+    SEARCH=append?(SEARCH||[]).concat(list):list;
+    searchTotal=d.Page.pageInfo?d.Page.pageInfo.total:SEARCH.length;
+    document.getElementById("gAnimeNote").textContent="— "+searchTotal.toLocaleString()+" anime found in the full AniList database";
+    renderGrid(document.getElementById("gAnime"),SEARCH,false);
+    document.getElementById("animeMore").classList.toggle("hidden",!(d.Page.pageInfo&&d.Page.pageInfo.hasNextPage));
+  }).catch(function(){
+    if(append)return;
+    SEARCH=CURATED.filter(function(a){return a.title.toLowerCase().indexOf(q.toLowerCase())>-1||a.genres.toLowerCase().indexOf(q.toLowerCase())>-1;});
+    document.getElementById("gAnimeNote").textContent="— live database unreachable, showing essentials";
+    renderGrid(document.getElementById("gAnime"),SEARCH,false);
+  });
+}
+function loadMoreAnime(){searchPage++;fetchAnimeSearch(searchQ,searchPage,true);}
+function loadTop(){
+  var btn=document.getElementById("topMore");btn.textContent="Loading…";btn.disabled=true;
+  anilist("query($p:Int){Page(page:$p,perPage:24){pageInfo{total hasNextPage} media(type:ANIME,sort:SCORE_DESC,isAdult:false){"+FIELDS+"}}}",{p:topPage+1}).then(function(d){
+    topPage++;
+    TOP=TOP.concat((d.Page.media||[]).map(fromAniList));
+    document.getElementById("topNote").textContent=(d.Page.pageInfo?d.Page.pageInfo.total.toLocaleString()+" anime in database":"Live from AniList");
+    renderGrid(document.getElementById("topGrid"),TOP,false);
+    btn.disabled=false;btn.textContent=(d.Page.pageInfo&&d.Page.pageInfo.hasNextPage)?"Load more anime":"That is every anime";
+    if(d.Page.pageInfo&&!d.Page.pageInfo.hasNextPage)btn.disabled=true;
+  }).catch(function(){
+    if(!TOP.length){TOP=CURATED.slice();renderGrid(document.getElementById("topGrid"),TOP,false);document.getElementById("topNote").textContent="Essentials — live database unreachable";}
+    btn.disabled=false;btn.textContent="Retry loading more";
+  });
+}
+/* ---------- live massive search: millions reachable, nothing hardcoded ---------- */
+function fetchJSON(url){var c=new AbortController();var t=setTimeout(function(){c.abort();},7000);
+  return fetch(url,{signal:c.signal}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json();});}
+function liveCard(x){return '<a class="lcard" href="'+esc(x.url)+'" target="_blank" rel="noopener"><b>'+esc(x.name)+'</b><small>'+esc(x.desc||"")+'</small><small class="cat">'+esc(x.cat)+'</small></a>';}
+var LIVE_SOURCES=[
+ {cat:"Study",label:"Wikipedia",run:function(q){return fetchJSON("https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=5&format=json&origin=*&srsearch="+encodeURIComponent(q)).then(function(j){return (j.query.search||[]).map(function(x){return{name:x.title,desc:stripHTML(x.snippet).slice(0,110),url:"https://en.wikipedia.org/wiki/"+encodeURIComponent(x.title.replace(/ /g,"_")),cat:"Wikipedia"};});});}},
+ {cat:"Movies/TV",label:"TV shows",run:function(q){return fetchJSON("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(q)).then(function(j){return j.slice(0,5).map(function(x){return{name:x.show.name,desc:[x.show.genres&&x.show.genres.join(", "),x.show.premiered].filter(Boolean).join(" · "),url:x.show.url,cat:"TV show — TVMaze"};});});}},
+ {cat:"Music",label:"Music & movies",run:function(q){return fetchJSON("https://itunes.apple.com/search?limit=6&term="+encodeURIComponent(q)).then(function(j){return (j.results||[]).map(function(x){return{name:x.trackName||x.collectionName||x.artistName,desc:[x.artistName,x.kind,x.primaryGenreName].filter(Boolean).join(" · "),url:x.trackViewUrl||x.collectionViewUrl||x.artistViewUrl,cat:"iTunes"};}).filter(function(x){return x.url;});});}},
+ {cat:"Games",label:"Games",run:function(q){return fetchJSON("https://www.cheapshark.com/api/1.0/games?limit=5&title="+encodeURIComponent(q)).then(function(j){return j.map(function(x){return{name:x.external,desc:"Cheapest now $"+x.cheapest,url:"https://www.cheapshark.com/redirect?dealID="+x.cheapestDealID,cat:"Game — CheapShark"};});});}},
+ {cat:"Study",label:"Books",run:function(q){return fetchJSON("https://openlibrary.org/search.json?limit=5&q="+encodeURIComponent(q)).then(function(j){return (j.docs||[]).map(function(x){return{name:x.title,desc:[x.author_name&&x.author_name[0],x.first_publish_year].filter(Boolean).join(" · "),url:"https://openlibrary.org"+x.key,cat:"Book — Open Library"};});});}},
+ {cat:"Coding",label:"Code",run:function(q){return fetchJSON("https://api.github.com/search/repositories?per_page=5&q="+encodeURIComponent(q)).then(function(j){return (j.items||[]).map(function(x){return{name:x.full_name,desc:(x.description||"").slice(0,110)+"  ★"+x.stargazers_count,url:x.html_url,cat:"GitHub repo"};});});}},
+ {cat:"AI",label:"AI & tech news",run:function(q){return fetchJSON("https://hn.algolia.com/api/v1/search?hitsPerPage=5&query="+encodeURIComponent(q)).then(function(j){return (j.hits||[]).filter(function(x){return x.url;}).map(function(x){return{name:x.title||x.story_title,desc:"Hacker News · "+(x.points||0)+" points",url:x.url,cat:"News — Hacker News"};});});}},
+ {cat:"Food",label:"Recipes",run:function(q){return fetchJSON("https://www.themealdb.com/api/json/v1/1/search.php?s="+encodeURIComponent(q)).then(function(j){return (j.meals||[]).slice(0,5).map(function(x){return{name:x.strMeal,desc:[x.strArea,x.strCategory].filter(Boolean).join(" · "),url:x.strSource||x.strYoutube||("https://www.themealdb.com/meal/"+x.idMeal),cat:"Recipe — TheMealDB"};});});}},
+ {cat:"Money",label:"Crypto",run:function(q){return fetchJSON("https://api.coingecko.com/api/v3/search?query="+encodeURIComponent(q)).then(function(j){return (j.coins||[]).slice(0,5).map(function(x){return{name:x.name+" ("+String(x.symbol||"").toUpperCase()+")",desc:"Market rank #"+(x.market_cap_rank||"—"),url:"https://www.coingecko.com/en/coins/"+x.id,cat:"Crypto — CoinGecko"};});});}},
+ {cat:"Travel",label:"Places",run:function(q){return fetchJSON("https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&format=json&name="+encodeURIComponent(q)).then(function(j){return (j.results||[]).map(function(x){return{name:x.name,desc:[x.admin1,x.country].filter(Boolean).join(", "),url:"https://www.google.com/maps/search/"+encodeURIComponent(x.name+" "+(x.country||"")),cat:"Place — Open-Meteo"};});});}},
+ {cat:"Study",label:"Research",run:function(q){return fetchJSON("https://api.openalex.org/works?per-page=4&search="+encodeURIComponent(q)).then(function(j){return (j.results||[]).map(function(x){return{name:x.display_name,desc:"Research · cited "+(x.cited_by_count||0)+" times · "+(x.publication_year||""),url:x.doi||x.id,cat:"Paper — OpenAlex"};}).filter(function(x){return x.name&&x.url;});});}}
+];
+function liveSearch(q,cat,el){
+  if(!el)return;
+  el.innerHTML='<div class="empty"><b>Searching the live web…</b>Wikipedia, TV, music, games, books, code, places and more.</div>';
+  var sources=cat?LIVE_SOURCES.filter(function(s){return s.cat===cat;}):LIVE_SOURCES;
+  if(cat&&!sources.length)sources=LIVE_SOURCES.slice(0,3);
+  var jobs=sources.map(function(s){return s.run(q).catch(function(){return[];});});
+  Promise.all(jobs).then(function(groups){
+    var out=[];groups.forEach(function(g){out=out.concat(g||[]);});
+    el.innerHTML=out.length?out.map(liveCard).join(""):'<div class="empty"><b>No live results</b>Try a different word — millions of entries are searchable here.</div>';
+  });
+}
+function clearSearch(){SEARCH=null;document.getElementById("q").value="";}
+
+/* ---------- My Library: your own files, played locally ---------- */
+var LIB=[],libI=-1,subURL=null;
+var vid=document.getElementById("vid");
+function fmtSize(b){return b>1e9?(b/1e9).toFixed(2)+" GB":b>1e6?(b/1e6).toFixed(1)+" MB":Math.round(b/1e3)+" KB";}
+function addFiles(files){
+  var vids=[].slice.call(files).filter(function(f){return /^video\//.test(f.type)||/\.(mp4|webm|mov|mkv|m4v|avi)$/i.test(f.name);});
+  var subs=[].slice.call(files).filter(function(f){return /\.(srt|vtt)$/i.test(f.name);});
+  subs.forEach(loadSub);
+  if(!vids.length&&!subs.length){toast("No video files found — try MP4 or WebM");return;}
+  vids.forEach(function(f){LIB.push({file:f,url:URL.createObjectURL(f),name:f.name.replace(/\.[^.]+$/,""),size:f.size});});
+  LIB.sort(function(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true});});
+  renderEps();toast("Added "+vids.length+" episode"+(vids.length===1?"":"s")+" to My Library");
+  if(libI<0&&LIB.length)playEp(0);
+}
+function renderEps(){
+  document.getElementById("epList").innerHTML=LIB.map(function(e,i){
+    var pos=load("violetanime_pos",{})[e.name];
+    return '<button class="ep'+(i===libI?" playing":"")+'" onclick="playEp('+i+')"><span class="n">'+(i===libI?"▶":i+1)+'</span><span class="t"><b>'+esc(e.name)+'</b><small>'+fmtSize(e.size)+(pos&&pos>20?" · resume at "+Math.floor(pos/60)+":"+String(Math.floor(pos%60)).padStart(2,"0"):"")+'</small></span><span class="x" data-del="'+i+'" role="button" aria-label="Remove"></span></button>';
+  }).join("");
+}
+document.getElementById("epList").addEventListener("click",function(e){
+  var d=e.target.closest("[data-del]");if(!d)return;e.stopPropagation();
+  var i=+d.dataset.del;URL.revokeObjectURL(LIB[i].url);LIB.splice(i,1);
+  if(i===libI){libI=-1;vid.pause();vid.removeAttribute("src");vid.load();document.getElementById("playerBox").classList.remove("open");}
+  else if(i<libI)libI--;
+  renderEps();
+});
+function playEp(i){
+  if(i<0||i>=LIB.length)return;libI=i;
+  var e=LIB[i];document.getElementById("playerBox").classList.add("open");
+  document.getElementById("nowPlaying").textContent="▶ "+e.name;
+  vid.src=e.url;applySub();
+  var pos=load("violetanime_pos",{})[e.name];
+  vid.onloadedmetadata=function(){if(pos&&pos>5&&pos<vid.duration-10)vid.currentTime=pos;};
+  vid.play().catch(function(){});
+  renderEps();
+  document.getElementById("playerBox").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function stepEp(d){if(libI+d>=0&&libI+d<LIB.length)playEp(libI+d);else toast(d>0?"That was the last episode":"This is the first episode");}
+vid.addEventListener("ended",function(){stepEp(1);});
+vid.addEventListener("timeupdate",function(){
+  if(libI<0||!vid.duration)return;
+  var all=load("violetanime_pos",{});all[LIB[libI].name]=vid.currentTime;save("violetanime_pos",all);
+});
+document.getElementById("speed").addEventListener("change",function(){vid.playbackRate=+this.value;});
+function pip(){if(document.pictureInPictureElement)document.exitPictureInPicture();else if(vid.requestPictureInPicture)vid.requestPictureInPicture().catch(function(){toast("PiP not available here");});}
+function fs(){var b=document.getElementById("playerBox");if(b.requestFullscreen)b.requestFullscreen().catch(function(){});}
+function loadSub(f){
+  f.text().then(function(t){
+    if(/\.srt$/i.test(f.name))t="WEBVTT\n\n"+t.replace(/\r+/g,"").replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,"$1.$2");
+    if(subURL)URL.revokeObjectURL(subURL);
+    subURL=URL.createObjectURL(new Blob([t],{type:"text/vtt"}));
+    applySub();toast("Subtitles loaded: "+f.name);
+  });
+}
+function applySub(){
+  [].slice.call(vid.querySelectorAll("track")).forEach(function(t){t.remove();});
+  if(!subURL)return;
+  var tr=document.createElement("track");tr.kind="subtitles";tr.label="Subtitles";tr.srclang="en";tr.src=subURL;tr.default=true;
+  vid.appendChild(tr);
+  setTimeout(function(){if(vid.textTracks[0])vid.textTracks[0].mode="showing";},300);
+}
+var drop=document.getElementById("drop");
+["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over");});});
+["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over");});});
+drop.addEventListener("drop",function(e){addFiles(e.dataTransfer.files);});
+document.getElementById("fileIn").addEventListener("change",function(){addFiles(this.files);this.value="";});
+document.getElementById("subIn").addEventListener("change",function(){if(this.files[0])loadSub(this.files[0]);this.value="";});
+
+/* ---------- my sites panel ---------- */
+var panel=document.getElementById("sitesPanel");
+document.getElementById("sitesBtn").addEventListener("click",function(e){e.preventDefault();e.stopPropagation();panel.classList.toggle("open");});
+document.addEventListener("click",function(e){if(!panel.contains(e.target))panel.classList.remove("open");});
+
+
+/* ---------- Default Index links ---------- */
+var LINKS=[["AI", "ChatGPT", "OpenAI assistant for writing & code", "https://chatgpt.com", "", 0], ["AI", "Claude", "Anthropic AI assistant", "https://claude.ai", "", 47], ["AI", "Gemini", "Google AI assistant", "https://gemini.google.com", "", 94], ["AI", "Perplexity", "AI search with sources", "https://perplexity.ai", "", 141], ["AI", "Copilot", "Microsoft AI companion", "https://copilot.microsoft.com", "", 188], ["AI", "DeepSeek", "Free open AI chat", "https://chat.deepseek.com", "", 235], ["AI", "Hugging Face", "Open models & demos", "https://huggingface.co", "", 282], ["AI", "Leonardo AI", "AI image studio", "https://leonardo.ai", "", 329], ["AI", "Midjourney", "AI art generation", "https://midjourney.com", "", 16], ["AI", "Runway", "AI video generation", "https://runwayml.com", "", 63], ["AI", "ElevenLabs", "Realistic AI voices", "https://elevenlabs.io", "", 110], ["AI", "Poe", "Many models, one place", "https://poe.com", "", 157], ["AI", "Grok", "xAI assistant", "https://grok.com", "", 204], ["AI", "Meta AI", "Meta's AI assistant", "https://meta.ai", "", 251], ["AI", "NotebookLM", "AI notes & summaries", "https://notebooklm.google.com", "", 298], ["AI", "Gamma", "AI presentations", "https://gamma.app", "", 345], ["AI", "Suno", "AI song maker", "https://suno.com", "", 32], ["AI", "Udio", "AI music creation", "https://udio.com", "", 79], ["AI", "Kling AI", "AI video clips", "https://klingai.com", "", 126], ["AI", "Luma Dream Machine", "AI video & 3D", "https://lumalabs.ai", "", 173], ["AI", "The AI Horizon", "Raaid's AI site", "https://theaihorizon.cc.cd", "", 220], ["Anime", "Crunchyroll", "Legal anime streaming", "https://crunchyroll.com", "", 267], ["Anime", "AniList", "Track anime & manga", "https://anilist.co", "", 314], ["Anime", "MyAnimeList", "Anime database & scores", "https://myanimelist.net", "★", 1], ["Anime", "Netflix Anime", "Anime on Netflix", "https://netflix.com", "", 48], ["Anime", "Muse Asia (YouTube)", "Official free anime episodes", "https://youtube.com/@MuseAsia", "▶", 95], ["Anime", "Ani-One Asia (YouTube)", "Official anime uploads", "https://youtube.com/@AniOneAsia", "▶", 142], ["Anime", "HIDIVE", "Anime streaming service", "https://hidive.com", "", 189], ["Anime", "Manga Plus", "Official free manga", "https://mangaplus.shueisha.co.jp", "", 236], ["Anime", "VIZ", "Manga & anime publisher", "https://viz.com", "", 283], ["Anime", "Anime News Network", "Anime news & reviews", "https://animenewsnetwork.com", "", 330], ["Anime", "Studio Ghibli", "Ghibli official site", "https://ghibli.jp", "", 17], ["Anime", "Toei Animation", "One Piece & Dragon Ball studio", "https://toei-animation.com", "", 64], ["Anime", "MAPPA", "Jujutsu Kaisen studio", "https://mappa.co.jp", "", 111], ["Anime", "ufotable", "Demon Slayer studio", "https://ufotable.com", "", 158], ["Anime", "WIT Studio", "Vinland Saga studio", "https://witstudio.co.jp", "", 205], ["Anime", "Good Smile", "Anime figures", "https://goodsmile.com", "", 252], ["Anime", "AmiAmi", "Anime merch store", "https://amiami.com", "", 299], ["Anime", "Right Stuf / Crunchyroll Store", "Anime merch & Blu-ray", "https://store.crunchyroll.com", "", 346], ["Movies/TV", "Netflix", "Films, series & anime", "https://netflix.com", "", 33], ["Movies/TV", "Prime Video", "Movies & originals", "https://primevideo.com", "", 80], ["Movies/TV", "Disney+ Hotstar", "Films, series & cricket", "https://hotstar.com", "★", 127], ["Movies/TV", "IMDb", "Ratings, cast & trivia", "https://imdb.com", "", 174], ["Movies/TV", "Letterboxd", "Film diary & reviews", "https://letterboxd.com", "", 221], ["Movies/TV", "Rotten Tomatoes", "Critic scores", "https://rottentomatoes.com", "", 268], ["Movies/TV", "TMDB", "Movie database", "https://themoviedb.org", "", 315], ["Movies/TV", "YouTube Movies", "Rent & buy films", "https://youtube.com/movies", "▶", 2], ["Movies/TV", "Apple TV+", "Apple originals", "https://tv.apple.com", "", 49], ["Movies/TV", "HBO Max", "HBO series & films", "https://max.com", "", 96], ["Movies/TV", "JioCinema", "Indian streaming", "https://jiocinema.com", "", 143], ["Movies/TV", "SonyLIV", "Series & live sport", "https://sonyliv.com", "", 190], ["Movies/TV", "ZEE5", "Indian films & shows", "https://zee5.com", "", 237], ["Movies/TV", "MUBI", "Curated arthouse cinema", "https://mubi.com", "", 284], ["Movies/TV", "Trakt", "Track shows & movies", "https://trakt.tv", "", 331], ["Movies/TV", "JustWatch", "Where to watch legally", "https://justwatch.com", "", 18], ["Movies/TV", "BookMyShow", "Cinema tickets (India)", "https://bookmyshow.com", "", 65], ["Movies/TV", "About GTA 6", "Raaid's GTA VI hub", "https://aboutgta6.cc.cd", "", 112], ["Music", "Spotify", "Music & podcasts", "https://open.spotify.com", "", 159], ["Music", "YouTube Music", "Songs & videos", "https://music.youtube.com", "▶", 206], ["Music", "Apple Music", "Streaming & radio", "https://music.apple.com", "", 253], ["Music", "JioSaavn", "Indian music streaming", "https://jiosaavn.com", "", 300], ["Music", "Gaana", "Bollywood & regional hits", "https://gaana.com", "", 347], ["Music", "Wynk Music", "Music by Airtel", "https://wynk.in", "", 34], ["Music", "SoundCloud", "Indie artists & mixes", "https://soundcloud.com", "", 81], ["Music", "Bandcamp", "Support artists directly", "https://bandcamp.com", "", 128], ["Music", "Genius", "Lyrics & meanings", "https://genius.com", "", 175], ["Music", "Shazam", "Identify any song", "https://shazam.com", "", 222], ["Music", "Last.fm", "Scrobble & discover", "https://last.fm", "", 269], ["Music", "TIDAL", "Hi-fi streaming", "https://tidal.com", "", 316], ["Music", "Amazon Music", "Songs & podcasts", "https://music.amazon.com", "", 3], ["Music", "Deezer", "Global music streaming", "https://deezer.com", "", 50], ["Music", "Audiomack", "Free hip-hop & Afrobeats", "https://audiomack.com", "", 97], ["Music", "Mixcloud", "DJ mixes & radio", "https://mixcloud.com", "", 144], ["Music", "Boomplay", "African & global music", "https://boomplay.com", "", 191], ["Music", "Hungama Music", "Indian entertainment", "https://hungama.com", "", 238], ["Sports", "Cricbuzz", "Live cricket scores", "https://cricbuzz.com", "", 285], ["Sports", "ESPNcricinfo", "Cricket stats & analysis", "https://espncricinfo.com", "", 332], ["Sports", "ESPN", "All sports scores", "https://espn.com", "", 19], ["Sports", "Premier League", "Fixtures & table", "https://premierleague.com", "", 66], ["Sports", "Formula 1", "Races & standings", "https://formula1.com", "", 113], ["Sports", "NBA", "Basketball hub", "https://nba.com", "", 160], ["Sports", "Olympics", "Games & athletes", "https://olympics.com", "", 207], ["Sports", "Hotstar Sports", "Live cricket (India)", "https://hotstar.com/in/sports", "", 254], ["Sports", "FIFA", "World football", "https://fifa.com", "", 301], ["Sports", "UEFA", "Champions League", "https://uefa.com", "★", 348], ["Sports", "BCCI", "Indian cricket board", "https://bcci.tv", "", 35], ["Sports", "ICC", "World cricket", "https://icc-cricket.com", "", 82], ["Sports", "MotoGP", "Motorcycle racing", "https://motogp.com", "", 129], ["Sports", "UFC", "MMA fights & rankings", "https://ufc.com", "", 176], ["Sports", "WWE", "Wrestling entertainment", "https://wwe.com", "", 223], ["Sports", "Tennis ATP", "Men's tennis tour", "https://atptour.com", "", 270], ["Sports", "Badminton BWF", "World badminton", "https://bwfbadminton.com", "", 317], ["Sports", "Chess.com", "Play & learn chess", "https://chess.com", "", 4], ["Sports", "Strava", "Run & cycle tracking", "https://strava.com", "", 51], ["Games", "Jakobe Games", "Raaid's free games — play now", "https://jakobegames.cc.cd", "", 98], ["Games", "Steam", "PC game store", "https://store.steampowered.com", "", 145], ["Games", "Epic Games", "Free games weekly", "https://store.epicgames.com", "", 192], ["Games", "itch.io", "Indie games", "https://itch.io", "", 239], ["Games", "CrazyGames", "Free browser games", "https://crazygames.com", "", 286], ["Games", "Poki", "Instant games", "https://poki.com", "", 333], ["Games", "Xbox", "Console & Game Pass", "https://xbox.com", "", 20], ["Games", "PlayStation", "PS5 hub", "https://playstation.com", "", 67], ["Games", "Nintendo", "Switch games", "https://nintendo.com", "", 114], ["Games", "GOG", "DRM-free classics", "https://gog.com", "", 161], ["Games", "Roblox", "Play & create worlds", "https://roblox.com", "", 208], ["Games", "Minecraft", "Build anything", "https://minecraft.net", "", 255], ["Games", "Fortnite", "Battle royale", "https://fortnite.com", "", 302], ["Games", "Valorant", "Tactical shooter", "https://playvalorant.com", "", 349], ["Games", "League of Legends", "MOBA arena", "https://leagueoflegends.com", "", 36], ["Games", "EA Sports", "FC, F1 & more", "https://ea.com/sports", "", 83], ["Games", "Rockstar Games", "GTA & Red Dead", "https://rockstargames.com", "★", 130], ["Games", "GameBanana", "Mods & maps", "https://gamebanana.com", "", 177], ["Games", "Speedrun.com", "World records", "https://speedrun.com", "⏱", 224], ["Streams", "Netflix", "Films & series", "https://netflix.com", "", 271], ["Streams", "Prime Video", "Movies & originals", "https://primevideo.com", "", 318], ["Streams", "Disney+ Hotstar", "Cricket & shows", "https://hotstar.com", "★", 5], ["Streams", "JioCinema", "Indian streaming", "https://jiocinema.com", "", 52], ["Streams", "SonyLIV", "Series & sport", "https://sonyliv.com", "", 99], ["Streams", "ZEE5", "Films & web series", "https://zee5.com", "", 146], ["Streams", "Crunchyroll", "Legal anime", "https://crunchyroll.com", "", 193], ["Streams", "YouTube", "Free video & live", "https://youtube.com", "▶", 240], ["Streams", "Twitch", "Live creators", "https://twitch.tv", "", 287], ["Streams", "Apple TV+", "Apple originals", "https://tv.apple.com", "", 334], ["Streams", "MX Player", "Free Indian shows", "https://mxplayer.in", "", 21], ["Streams", "ALTBalaji", "Hindi web series", "https://altbalaji.com", "", 68], ["Streams", "Eros Now", "Bollywood films", "https://erosnow.com", "", 115], ["Streams", "Hoichoi", "Bengali streaming", "https://hoichoi.tv", "", 162], ["Streams", "Sun NXT", "South Indian films", "https://sunnxt.com", "", 209], ["Streams", "Aha", "Telugu & Tamil shows", "https://aha.video", "", 256], ["Streams", "Discovery+", "Documentaries", "https://discoveryplus.in", "", 303], ["Streams", "Paramount+", "CBS & Paramount", "https://paramountplus.com", "", 350], ["News", "BBC News", "World news", "https://bbc.com/news", "", 37], ["News", "Al Jazeera", "Global reporting", "https://aljazeera.com", "", 84], ["News", "The Hindu", "Indian newspaper", "https://thehindu.com", "", 131], ["News", "Times of India", "India headlines", "https://timesofindia.indiatimes.com", "", 178], ["News", "NDTV", "Indian TV news", "https://ndtv.com", "", 225], ["News", "Indian Express", "News & analysis", "https://indianexpress.com", "", 272], ["News", "Reuters", "Wire reporting", "https://reuters.com", "", 319], ["News", "AP News", "Associated Press", "https://apnews.com", "", 6], ["News", "The Guardian", "UK & world news", "https://theguardian.com", "", 53], ["News", "CNN", "Breaking news", "https://cnn.com", "", 100], ["News", "Google News", "Personalised headlines", "https://news.google.com", "", 147], ["News", "Hacker News", "Tech & startups", "https://news.ycombinator.com", "", 194], ["News", "The Verge", "Tech & culture", "https://theverge.com", "", 241], ["News", "TechCrunch", "Startups & gadgets", "https://techcrunch.com", "", 288], ["News", "IGN", "Games & entertainment news", "https://ign.com", "", 335], ["News", "ESPN News", "Sports headlines", "https://espn.com", "", 22], ["News", "Manorama Online", "Malayalam news", "https://manoramaonline.com", "", 69], ["News", "Mathrubhumi", "Kerala news", "https://mathrubhumi.com", "", 116], ["Coding", "GitHub", "Code hosting & collaboration", "https://github.com", "", 163], ["Coding", "Stack Overflow", "Programming Q&A", "https://stackoverflow.com", "", 210], ["Coding", "MDN Web Docs", "Web reference", "https://developer.mozilla.org", "", 257], ["Coding", "freeCodeCamp", "Learn to code free", "https://freecodecamp.org", "", 304], ["Coding", "LeetCode", "Interview practice", "https://leetcode.com", "", 351], ["Coding", "Codeforces", "Competitive programming", "https://codeforces.com", "", 38], ["Coding", "HackerRank", "Coding challenges", "https://hackerrank.com", "", 85], ["Coding", "Replit", "Code in the browser", "https://replit.com", "▶", 132], ["Coding", "CodePen", "Front-end playground", "https://codepen.io", "", 179], ["Coding", "JSFiddle", "JS snippets", "https://jsfiddle.net", "", 226], ["Coding", "Vercel", "Deploy web apps", "https://vercel.com", "▲", 273], ["Coding", "Netlify", "Web hosting", "https://netlify.com", "", 320], ["Coding", "npm", "JavaScript packages", "https://npmjs.com", "", 7], ["Coding", "PyPI", "Python packages", "https://pypi.org", "", 54], ["Coding", "W3Schools", "Web tutorials", "https://w3schools.com", "", 101], ["Coding", "GeeksforGeeks", "CS tutorials (India)", "https://geeksforgeeks.org", "", 148], ["Coding", "Roadmap.sh", "Developer roadmaps", "https://roadmap.sh", "", 195], ["Coding", "CSS-Tricks", "CSS guides", "https://css-tricks.com", "", 242], ["Coding", "Dev.to", "Developer community", "https://dev.to", "", 289], ["Design", "Figma", "UI design & prototyping", "https://figma.com", "", 336], ["Design", "Canva", "Design anything", "https://canva.com", "", 23], ["Design", "Dribbble", "Designer portfolios", "https://dribbble.com", "", 70], ["Design", "Behance", "Creative portfolios", "https://behance.net", "", 117], ["Design", "Unsplash", "Free photos", "https://unsplash.com", "", 164], ["Design", "Pexels", "Free stock media", "https://pexels.com", "", 211], ["Design", "Pixabay", "Free images & vectors", "https://pixabay.com", "", 258], ["Design", "Flaticon", "Icons library", "https://flaticon.com", "", 305], ["Design", "Freepik", "Vectors & PSDs", "https://freepik.com", "", 352], ["Design", "Coolors", "Colour palettes", "https://coolors.co", "", 39], ["Design", "Google Fonts", "Free web fonts", "https://fonts.google.com", "", 86], ["Design", "Font Awesome", "Icon toolkit", "https://fontawesome.com", "★", 133], ["Design", "remove.bg", "Background remover", "https://remove.bg", "", 180], ["Design", "Photopea", "Free Photoshop in browser", "https://photopea.com", "", 227], ["Design", "Framer", "Websites & prototypes", "https://framer.com", "", 274], ["Design", "Webflow", "Visual web building", "https://webflow.com", "", 321], ["Design", "Awwwards", "Award-winning sites", "https://awwwards.com", "", 8], ["Design", "UI8", "UI kits & templates", "https://ui8.net", "", 55], ["Study", "Khan Academy", "Free lessons for all", "https://khanacademy.org", "", 102], ["Study", "Coursera", "University courses", "https://coursera.org", "", 149], ["Study", "edX", "Online degrees & courses", "https://edx.org", "", 196], ["Study", "Udemy", "Practical skills courses", "https://udemy.com", "", 243], ["Study", "YouTube Learning", "Educational videos", "https://youtube.com/learning", "▶", 290], ["Study", "Duolingo", "Learn languages free", "https://duolingo.com", "", 337], ["Study", "Quizlet", "Flashcards & study sets", "https://quizlet.com", "", 24], ["Study", "Wolfram Alpha", "Compute answers", "https://wolframalpha.com", "", 71], ["Study", "Wikipedia", "Free encyclopedia", "https://wikipedia.org", "", 118], ["Study", "BYJU'S", "Indian edtech", "https://byjus.com", "", 165], ["Study", "Unacademy", "Exam prep (India)", "https://unacademy.com", "", 212], ["Study", "Physics Wallah", "Affordable exam prep", "https://pw.live", "", 259], ["Study", "Vedantu", "Live online classes", "https://vedantu.com", "", 306], ["Study", "NCERT", "Indian school textbooks", "https://ncert.nic.in", "", 353], ["Study", "MIT OpenCourseWare", "Free MIT courses", "https://ocw.mit.edu", "", 40], ["Study", "Brilliant", "Math & science puzzles", "https://brilliant.org", "", 87], ["Study", "Codecademy", "Interactive coding", "https://codecademy.com", "⌨", 134], ["Study", "Anki", "Spaced repetition cards", "https://apps.ankiweb.net", "", 181], ["Money", "Zerodha", "Indian stock broker", "https://zerodha.com", "", 228], ["Money", "Groww", "Invest in stocks & funds", "https://groww.in", "", 275], ["Money", "Upstox", "Trading platform", "https://upstox.com", "", 322], ["Money", "TradingView", "Charts & analysis", "https://tradingview.com", "", 9], ["Money", "Moneycontrol", "Markets & finance news", "https://moneycontrol.com", "", 56], ["Money", "CoinMarketCap", "Crypto prices", "https://coinmarketcap.com", "", 103], ["Money", "CoinGecko", "Crypto tracking", "https://coingecko.com", "", 150], ["Money", "Binance", "Crypto exchange", "https://binance.com", "", 197], ["Money", "Paytm", "Payments & UPI", "https://paytm.com", "", 244], ["Money", "PhonePe", "UPI payments", "https://phonepe.com", "", 291], ["Money", "Google Pay", "Payments by Google", "https://pay.google.com", "", 338], ["Money", "Wise", "International transfers", "https://wise.com", "", 25], ["Money", "PayPal", "Online payments", "https://paypal.com", "", 72], ["Money", "Investopedia", "Finance education", "https://investopedia.com", "", 119], ["Money", "Screener", "Indian stock screening", "https://screener.in", "", 166], ["Money", "ET Markets", "Market news", "https://economictimes.indiatimes.com/markets", "", 213], ["Money", "NSE India", "Stock exchange", "https://nseindia.com", "", 260], ["Money", "BSE India", "Bombay stock exchange", "https://bseindia.com", "", 307], ["Health", "Healthline", "Health information", "https://healthline.com", "", 354], ["Health", "WebMD", "Symptoms & conditions", "https://webmd.com", "", 41], ["Health", "Mayo Clinic", "Trusted medical info", "https://mayoclinic.org", "", 88], ["Health", "WHO", "World Health Organization", "https://who.int", "", 135], ["Health", "Practo", "Book doctors (India)", "https://practo.com", "", 182], ["Health", "1mg", "Online pharmacy (India)", "https://1mg.com", "", 229], ["Health", "Apollo 24/7", "Doctors & medicines", "https://apollo247.com", "", 276], ["Health", "PharmEasy", "Medicine delivery", "https://pharmeasy.in", "", 323], ["Health", "Netmeds", "Online pharmacy", "https://netmeds.com", "", 10], ["Health", "Cult.fit", "Fitness & workouts", "https://cult.fit", "", 57], ["Health", "HealthifyMe", "Diet & calorie tracking", "https://healthifyme.com", "", 104], ["Health", "MyFitnessPal", "Food diary", "https://myfitnesspal.com", "", 151], ["Health", "Nike Training Club", "Free workouts", "https://nike.com/ntc-app", "", 198], ["Health", "Headspace", "Meditation & sleep", "https://headspace.com", "", 245], ["Health", "Calm", "Sleep & mindfulness", "https://calm.com", "", 292], ["Health", "Yoga With Adriene", "Free yoga videos", "https://youtube.com/@yogawithadriene", "", 339], ["Health", "Strava", "Run & ride tracking", "https://strava.com", "", 26], ["Health", "Fitbit", "Health trackers", "https://fitbit.com", "⌚", 73], ["Travel", "MakeMyTrip", "Flights & hotels (India)", "https://makemytrip.com", "", 120], ["Travel", "Booking.com", "Hotels worldwide", "https://booking.com", "", 167], ["Travel", "Airbnb", "Stays & experiences", "https://airbnb.com", "", 214], ["Travel", "Skyscanner", "Cheap flights", "https://skyscanner.com", "", 261], ["Travel", "Google Flights", "Flight search", "https://google.com/travel/flights", "", 308], ["Travel", "Google Maps", "Maps & directions", "https://maps.google.com", "", 355], ["Travel", "Tripadvisor", "Reviews & trips", "https://tripadvisor.com", "", 42], ["Travel", "IRCTC", "Indian train booking", "https://irctc.co.in", "", 89], ["Travel", "RedBus", "Bus tickets (India)", "https://redbus.in", "", 136], ["Travel", "Goibibo", "Travel booking", "https://goibibo.com", "", 183], ["Travel", "Agoda", "Hotels in Asia", "https://agoda.com", "", 230], ["Travel", "Expedia", "Travel deals", "https://expedia.com", "", 277], ["Travel", "Lonely Planet", "Travel guides", "https://lonelyplanet.com", "", 324], ["Travel", "Kerala Tourism", "God's Own Country", "https://keralatourism.org", "", 11], ["Travel", "Incredible India", "Official tourism", "https://incredibleindia.gov.in", "", 58], ["Travel", "Rome2Rio", "Route planner", "https://rome2rio.com", "", 105], ["Travel", "Hostelworld", "Budget hostels", "https://hostelworld.com", "", 152], ["Travel", "Cleartrip", "Flights & hotels", "https://cleartrip.com", "", 199], ["Food", "Zomato", "Order food & reviews", "https://zomato.com", "", 246], ["Food", "Swiggy", "Food delivery (India)", "https://swiggy.com", "", 293], ["Food", "Allrecipes", "Home recipes", "https://allrecipes.com", "", 340], ["Food", "Tasty", "Fun recipe videos", "https://tasty.co", "", 27], ["Food", "BBC Good Food", "Trusted recipes", "https://bbcgoodfood.com", "", 74], ["Food", "Hebbar's Kitchen", "Indian recipes", "https://hebbarskitchen.com", "", 121], ["Food", "Veg Recipes of India", "Vegetarian cooking", "https://vegrecipesofindia.com", "", 168], ["Food", "Serious Eats", "Food science & recipes", "https://seriouseats.com", "", 215], ["Food", "MasterClass Food", "Chef classes", "https://masterclass.com", "", 262], ["Food", "Eater", "Restaurant news", "https://eater.com", "", 309], ["Food", "Domino's India", "Pizza delivery", "https://dominos.co.in", "", 356], ["Food", "KFC India", "Fried chicken", "https://online.kfc.co.in", "", 43], ["Food", "McDonald's India", "Burgers & fries", "https://mcdonaldsindia.com", "", 90], ["Food", "Blinkit", "Groceries in minutes", "https://blinkit.com", "", 137], ["Food", "BigBasket", "Online groceries", "https://bigbasket.com", "", 184], ["Food", "Zepto", "10-minute groceries", "https://zeptonow.com", "", 231], ["Food", "Instacart", "Grocery delivery", "https://instacart.com", "", 278], ["Food", "Food52", "Recipes & kitchen shop", "https://food52.com", "", 325], ["Shopping", "Amazon India", "Everything store", "https://amazon.in", "", 12], ["Shopping", "Flipkart", "Indian e-commerce", "https://flipkart.com", "", 59], ["Shopping", "Meesho", "Budget shopping", "https://meesho.com", "", 106], ["Shopping", "Myntra", "Fashion store", "https://myntra.com", "", 153], ["Shopping", "Ajio", "Fashion & brands", "https://ajio.com", "", 200], ["Shopping", "Nykaa", "Beauty & makeup", "https://nykaa.com", "", 247], ["Shopping", "Croma", "Electronics (India)", "https://croma.com", "", 294], ["Shopping", "Reliance Digital", "Gadgets & appliances", "https://reliancedigital.in", "", 341], ["Shopping", "eBay", "Auctions & deals", "https://ebay.com", "", 28], ["Shopping", "AliExpress", "Global bargains", "https://aliexpress.com", "", 75], ["Shopping", "Etsy", "Handmade & vintage", "https://etsy.com", "", 122], ["Shopping", "IKEA India", "Furniture & home", "https://ikea.com/in/en", "", 169], ["Shopping", "Decathlon India", "Sports gear", "https://decathlon.in", "", 216], ["Shopping", "Boat", "Audio gear (India)", "https://boat-lifestyle.com", "", 263], ["Shopping", "Noise", "Smartwatches & audio", "https://gonoise.com", "⌚", 310], ["Shopping", "OLX India", "Buy & sell used", "https://olx.in", "", 357], ["Shopping", "FirstCry", "Baby & kids store", "https://firstcry.com", "", 44], ["Shopping", "Tata CLiQ", "Fashion & electronics", "https://tatacliq.com", "", 91], ["Social", "WhatsApp", "Messaging & calls", "https://whatsapp.com", "", 138], ["Social", "Instagram", "Photos & reels", "https://instagram.com", "", 185], ["Social", "YouTube", "Video community", "https://youtube.com", "▶", 232], ["Social", "X (Twitter)", "Posts & trends", "https://x.com", "", 279], ["Social", "Facebook", "Friends & groups", "https://facebook.com", "", 326], ["Social", "Telegram", "Channels & groups", "https://telegram.org", "", 13], ["Social", "Discord", "Communities & voice", "https://discord.com", "", 60], ["Social", "Reddit", "Forums for everything", "https://reddit.com", "", 107], ["Social", "LinkedIn", "Professional network", "https://linkedin.com", "", 154], ["Social", "Snapchat", "Snaps & stories", "https://snapchat.com", "", 201], ["Social", "Pinterest", "Ideas & inspiration", "https://pinterest.com", "", 248], ["Social", "Threads", "Text conversations", "https://threads.net", "", 295], ["Social", "TikTok", "Short videos", "https://tiktok.com", "", 342], ["Social", "Quora", "Questions & answers", "https://quora.com", "", 29], ["Social", "Mastodon", "Decentralised social", "https://joinmastodon.org", "", 76], ["Social", "Bluesky", "Open social network", "https://bsky.app", "", 123], ["Social", "Twitch", "Live streaming community", "https://twitch.tv", "", 170], ["Social", "ShareChat", "Indian social app", "https://sharechat.com", "", 217], ["Tools", "Jakobe Games", "Raaid's game showcase", "https://jakobegames.cc.cd", "", 264], ["Tools", "The AI Horizon", "Raaid's AI site", "https://theaihorizon.cc.cd", "", 311], ["Tools", "About GTA 6", "Raaid's GTA VI site", "https://aboutgta6.cc.cd", "", 358], ["Tools", "Open Upscaler", "Raaid's AI photo upscaler", "https://openupscaler.cc.cd", "", 45], ["Tools", "VioletVideo", "Raaid's video upscaler", "https://violetvideo.cc.cd", "", 92], ["Tools", "Google Drive", "Cloud files", "https://drive.google.com", "", 139], ["Tools", "Google Docs", "Documents online", "https://docs.google.com", "", 186], ["Tools", "Notion", "Notes & wikis", "https://notion.so", "", 233], ["Tools", "Canva", "Quick design", "https://canva.com", "", 280], ["Tools", "TinyPNG", "Compress images", "https://tinypng.com", "", 327], ["Tools", "iLovePDF", "PDF tools", "https://ilovepdf.com", "", 14], ["Tools", "Smallpdf", "PDF converter", "https://smallpdf.com", "", 61], ["Tools", "Convertio", "File converter", "https://convertio.co", "", 108], ["Tools", "VirusTotal", "Scan files & links", "https://virustotal.com", "", 155], ["Tools", "Speedtest", "Internet speed test", "https://speedtest.net", "", 202], ["Tools", "DownDetector", "Is it down?", "https://downdetector.com", "", 249], ["Tools", "Temp Mail", "Disposable email", "https://temp-mail.org", "", 296], ["Tools", "WeTransfer", "Send large files", "https://wetransfer.com", "", 343], ["Tools", "GitHub", "Raaid on GitHub", "https://github.com/raaidpkpkpk-hue", "", 30]].map(function(a){return{cat:a[0],name:a[1],desc:a[2],url:a[3],icon:a[4],hue:a[5]};});
+var CATMETA={"AI":["AI", "Chatbots, image, video & voice AI"],"Anime":["▶ Anime", "Legal anime, manga & studios"],"Movies/TV":[" Movies/TV", "Films, series & where to watch"],"Music":[" Music", "Streaming, lyrics & discovery"],"Sports":[" Sports", "Live scores & every sport"],"Games":[" Games", "Play free, starting with Jakobe"],"Streams":[" Streams", "Legal streaming services only"],"News":[" News", "India, world, tech & sport"],"Coding":[" Coding", "Learn, build & deploy"],"Design":[" Design", "UI, graphics & free assets"],"Study":[" Study", "Courses, exams & languages"],"Money":[" Money", "Investing, payments & markets"],"Health":[" Health", "Doctors, fitness & wellbeing"],"Travel":[" Travel", "Flights, stays & guides"],"Food":[" Food", "Delivery, recipes & groceries"],"Shopping":[" Shopping", "India & global stores"],"Social":[" Social", "Chat, post & connect"],"Tools":[" Tools", "Raaid's sites & utilities"]};
+var MYLINKS=load("everythinghub_mylinks",[]);
+var FAVS=load("everythinghub_favs",[]);
+function isFav(l){return FAVS.indexOf(l.url)>-1;}
+function renderFavs(){var list=allLinks().filter(isFav);document.getElementById("favSec").classList.toggle("hidden",!list.length);document.getElementById("favGrid").innerHTML=list.map(linkCard).join("");}
+var currentCat=null;
+function allLinks(){return LINKS.concat(MYLINKS);}
+function linkCard(l,i){
+  return '<a class="lcard" href="'+esc(l.url)+'" target="_blank" rel="noopener">'
+  +'<b>'+esc(l.name)+'</b><small>'+esc(l.desc)+'</small><small class="cat">'+esc(l.cat)+(l.mine?" · added by you":"")+'</small>'
+  +'<button class="del" style="right:'+(l.mine?'30px':'0')+';color:'+(isFav(l)?'#7a5b00':'#999999')+'" data-fav="'+esc(l.url)+'" aria-label="Favorite">'+(isFav(l)?'★':'☆')+'</button>'
+  +(l.mine?'<button class="del" data-del-link="'+l.idx+'" aria-label="Delete link">✕</button>':'')+'</a>';
+}
+function renderCat(cat){currentCat=cat;
+  var meta=CATMETA[cat];
+  document.getElementById("catTitle").textContent=meta[0];
+  document.getElementById("catDesc").textContent=meta[1];
+  var list=allLinks().filter(function(l){return l.cat===cat;});
+  document.getElementById("catGrid").innerHTML=list.map(linkCard).join("");
+}
+function renderTiles(){
+  var tiles=CATS.slice();tiles.splice(1,0,"Anime");
+  document.getElementById("tiles").innerHTML=tiles.map(function(c){
+    if(c==="Anime")return '<button class="tile" onclick="go(\'anime\')"><b>Anime</b><small>Every anime, every episode selector, legal watch links</small></button>';
+    var m=CATMETA[c],n=allLinks().filter(function(l){return l.cat===c;}).length;
+    return '<button class="tile" onclick="go(\''+c+'\')"><b>'+c+'</b><small>'+m[1]+' · '+n+' links</small></button>';
+  }).join("");
+}
+function renderFeatured(){
+  var names=["Jakobe Games","ChatGPT","Crunchyroll","Cricbuzz","Open Upscaler","VioletVideo"];
+  var seen={},list=[];
+  names.forEach(function(n){var l=LINKS.filter(function(x){return x.name===n;})[0];if(l&&!seen[n]){seen[n]=1;list.push(l);}});
+  document.getElementById("featuredGrid").innerHTML=list.map(linkCard).join("");
+}
+function renderMyLinks(){
+  MYLINKS.forEach(function(l,i){l.idx=i;});
+  document.getElementById("myLinks").innerHTML=MYLINKS.length?MYLINKS.map(linkCard).join("")
+   :'<div class="empty" style="grid-column:1/-1"><b>No links yet</b>Add your channel, favourite site or anything — it stays saved on this device and shows up in search &amp; its category.</div>';
+  renderTiles();
+}
+document.getElementById("addForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var name=document.getElementById("alName").value.trim(),url=document.getElementById("alUrl").value.trim();
+  if(!/^https?:\/\//i.test(url))url="https://"+url;
+  try{new URL(url);}catch(err){toast("That link doesn't look valid");return;}
+  MYLINKS.push({cat:document.getElementById("alCat").value,name:name,desc:document.getElementById("alDesc").value.trim()||url.replace(/^https?:\/\//,""),url:url,icon:"",hue:Math.floor(Math.random()*360),mine:true});
+  save("everythinghub_mylinks",MYLINKS);this.reset();renderMyLinks();
+  toast("Added \\u201C"+name+"\\u201D to your links");
+});
+document.addEventListener("click",function(e){
+  var f=e.target.closest("[data-fav]");
+  if(f){e.preventDefault();e.stopPropagation();var u=f.dataset.fav,i=FAVS.indexOf(u);
+    if(i>-1){FAVS.splice(i,1);toast("☆ Removed from favorites");}else{FAVS.push(u);toast("★ Added to favorites");}
+    save("everythinghub_favs",FAVS);renderFavs();renderFeatured();renderMyLinks();
+    if(currentCat&&!document.getElementById("view-cat").classList.contains("hidden"))renderCat(currentCat);
+    return;}
+  var d=e.target.closest("[data-del-link]");if(!d)return;
+  e.preventDefault();e.stopPropagation();
+  var removed=MYLINKS.splice(+d.dataset.delLink,1)[0];
+  save("everythinghub_mylinks",MYLINKS);renderMyLinks();
+  toast("Removed \\u201C"+(removed?removed.name:"link")+"\\u201D");
+});
+renderTiles();renderFeatured();renderMyLinks();renderFavs();
+document.getElementById("catSearchForm").addEventListener("submit",function(e){e.preventDefault();var q=document.getElementById("catQ").value.trim();if(q.length>1)liveSearch(q,currentCat,document.getElementById("catLive"));});
+
+/* ---------- init ---------- */
+renderHero();restartHero();renderFilters();renderCurated();
+renderGrid(document.getElementById("trendGrid"),TREND,true);
+renderGrid(document.getElementById("seasonGrid"),SEASON,false);
+renderWlCount();renderContinue();
+loadCovers();loadTrending();loadSeason();loadTop();
+</script>
+</body>
+</html>
