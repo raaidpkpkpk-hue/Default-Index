@@ -530,7 +530,7 @@ function ytSearch(q){return "https://www.youtube.com/results?search_query="+enco
    Attack on Titan Ep 2 opened the official channel page, not episode 2). */
 function ytId(url){var m=String(url||"").match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);return m?m[1]:null;}
 function normTxt(x){return String(x||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
-var OFFICIAL_CH=["muse asia","muse india","muse in","muse hindi dub","ani one","ani one asia","ani one india","ani one philippines","crunchyroll","crunchyroll dubs","crunchyroll collection","anime manga official","viz media","viz","toei animation","bandai namco","aniplex","aniplex usa","kadokawa","medialink","its anime","tms anime","discotek","retrocrush","hidive","sentai","funimation","pokemon","yu gi oh","digimon","gundaminfo","sunrise","pony canyon","avex","netflix","prime video","disney","hulu","adult swim","cartoon network","nickelodeon","hasbro","mattel","lego","sanrio","tv tokyo","nhk","gkids","shout factory","dragon ball","one piece official","naruto official","boruto","bleach official","demon slayer official","jujutsu kaisen official","chainsaw man official","spy x family official","sailor moon official","precure","doraemon","shin chan","beyblade","transformers official","power rangers official","macross","bilibili","iqiyi","wetv","aniplus","muse malaysia","muse indonesia","muse vietnam","muse thailand","muse philippines"];
+var OFFICIAL_CH=["muse asia","muse india","muse in","muse hindi dub","ani one","ani one asia","ani one india","ani one philippines","crunchyroll","crunchyroll dubs","crunchyroll collection","anime manga official","viz media","viz","toei animation","bandai namco","aniplex","aniplex usa","kadokawa","medialink","its anime","tms anime","discotek","hidive","sentai","funimation","pokemon","yu gi oh","digimon","gundaminfo","sunrise","pony canyon","avex","netflix","prime video","disney","hulu","adult swim","cartoon network","nickelodeon","hasbro","mattel","lego","sanrio","tv tokyo","nhk","gkids","shout factory","dragon ball","one piece official","naruto official","boruto","bleach official","demon slayer official","jujutsu kaisen official","chainsaw man official","spy x family official","sailor moon official","precure","doraemon","shin chan","beyblade","transformers official","power rangers official","macross","aniplus","muse malaysia","muse indonesia","muse vietnam","muse thailand","muse philippines"];
 function epNumbersIn(title){
   var t=" "+normTxt(title)+" ",nums=[],m,re=/(?:episode|ep|e)\s*0*(\d{1,4})\b/g;
   while((m=re.exec(t)))nums.push(+m[1]);
@@ -595,7 +595,7 @@ var resolveCache={},resolvedExact={};
 function resolveExact(a,ep){
   var key=a.id+"|"+ep+"|"+audioMode+"|"+audioLang;
   if(resolveCache[key])return resolveCache[key];
-  try{var saved=localStorage.getItem("di-yt-"+key);if(saved){var sv=JSON.parse(saved);if(sv&&(sv.id||sv.url)&&!/bilibili/i.test(sv.url||""))return resolveCache[key]=Promise.resolve(sv);}}catch(e){}
+  try{var saved=localStorage.getItem("di-yt-"+key);if(saved){var sv=JSON.parse(saved);if(sv&&(sv.id||sv.url)&&(!sv.url||/dailymotion\.com/.test(sv.url)))return resolveCache[key]=Promise.resolve(sv);}}catch(e){}
   var p=(function(){
     /* 1. AniList knows the exact episode video */
     var exact=null;
@@ -603,7 +603,7 @@ function resolveExact(a,ep){
       var nums=epNumbersIn(e.title||"");
       var id=ytId(e.url);
       if(id&&ep&&nums.indexOf(ep)>-1&&!/trailer|preview/i.test(e.title||""))exact={id:id,title:e.title,author:e.site||"Official YouTube",score:1000};
-      else if(e.url&&ep&&nums.indexOf(ep)>-1&&/dailymotion\.com|tubitv\.com|pluto\.tv|retrocrush\.tv|watch\.plex\.tv/.test(e.url)&&!/trailer|preview/i.test(e.title||""))exact={url:e.url,title:e.title,author:e.site||"Official",score:900};
+      else if(e.url&&ep&&nums.indexOf(ep)>-1&&/dailymotion\.com/.test(e.url)&&!/trailer|preview/i.test(e.title||""))exact={url:e.url,title:e.title,author:e.site||"Official",score:900};
     });
     if(exact)return Promise.resolve(exact);
     /* 2. search official channels for the exact episode */
@@ -614,7 +614,7 @@ function resolveExact(a,ep){
       a.title+" Episode "+ep+" "+audioLabel()+" official",
       a.title+" EP"+nn+" "+audioQ,
       a.title+" S1E"+nn+" "+audioQ,
-      a.title+" Episode "+ep+" "+audioQ+" Crunchyroll VIZ Toei RetroCrush"
+      a.title+" Episode "+ep+" "+audioQ+" Crunchyroll VIZ Toei"
     ];
     if(a.altTitle&&normTxt(a.altTitle)!==normTxt(a.title))queries.push(a.altTitle+" Episode "+nn+" "+audioQ+" Muse Ani-One");
     function tryQuery(i,best){
@@ -635,53 +635,12 @@ function resolveExact(a,ep){
   return resolveCache[key];
 }
 
-/* ---- fallback: legal free no-signup sources AFTER YouTube ----
-   YouTube official exact episode is always tried first (resolveExact).
-   If it is not free there, Play offers these licensed free services with
-   exact title/episode searches. No pirate sites, ever. Availability and
-   sub/dub vary by country (Tubi/Pluto/RetroCrush: mainly US/CA/EU;
-   iQIYI/WeTV: mainly Asia. Bilibili TV removed: times out in India (user screenshot 2026-12-29)). */
-function slugify(t){return normTxt(t).replace(/ /g,"-");}
-/* Reliability for an India viewer: Dailymotion/WeTV/iQIYI actually open
-   here and beat US-only catalogues (Tubi/Pluto/Plex/RetroCrush).
-   Bilibili TV is excluded entirely: www.bilibili.tv timed out for the
-   user in India (ERR_CONNECTION_TIMED_OUT), even as official listing.
-   An AniList official listing for this exact title beats generic search. */
-var SRC_RANK={dailymotion:95,wetv:90,iqiyi:85,tubi:50,pluto:45,plex:40,retrocrush:35};
-function srcKey(site,url){
-  var t=(String(site||"")+" "+String(url||"")).toLowerCase();
-  if(/bilibili/.test(t))return null; /* unreachable in India: never choose */
-  if(/wetv|tencent/.test(t))return"wetv";
-  if(/iqiyi|iq\.com/.test(t))return"iqiyi";
-  if(/dailymotion/.test(t))return"dailymotion";
-  if(/tubi/.test(t))return"tubi";
-  if(/pluto/.test(t))return"pluto";
-  if(/plex/.test(t))return"plex";
-  if(/retrocrush/.test(t))return"retrocrush";
-  return null;
-}
+/* Fallback only Dailymotion official exact search. other services unreliable in India. */
 function bestSource(a,ep){
-  var q=encodeURIComponent(a.title),qe=encodeURIComponent(a.title+" Episode "+ep+" "+audioLabel());
-  var cand={
-    tubi:{key:"tubi",name:"Tubi",url:"https://tubitv.com/search?q="+q},
-    pluto:{key:"pluto",name:"Pluto TV",url:"https://pluto.tv/en/search?q="+q},
-    dailymotion:{key:"dailymotion",name:"Dailymotion",url:"https://www.dailymotion.com/search/"+qe+"/videos"},
-    retrocrush:{key:"retrocrush",name:"RetroCrush",url:"https://www.retrocrush.tv/find?q="+q},
-    plex:{key:"plex",name:"Plex",url:"https://watch.plex.tv/show/"+slugify(a.title)+"/season/1/episode/"+ep},
-    iqiyi:{key:"iqiyi",name:"iQIYI",url:"https://www.iq.com/search?query="+q},
-    wetv:{key:"wetv",name:"WeTV",url:"https://wetv.vip/en/search/"+q}
-  };
-  Object.keys(cand).forEach(function(k){cand[k].score=SRC_RANK[k];cand[k].official=false;});
-  /* English dub with no official listing: Dailymotion official-channel
-     exact search opens in India; Tubi/Pluto catalogues do not. */
-  if(audioMode==="dub"&&audioLang==="English")cand.dailymotion.score=95;
-  (a.links||[]).forEach(function(l){
-    var k=l.url&&srcKey(l.site,l.url);
-    if(k){cand[k].url=l.url;cand[k].official=true;cand[k].score+=1000;
-      if(l.site)cand[k].name=String(l.site).replace(/\s*\(.*\)\s*/g,"");}
-  });
-  return Object.keys(cand).map(function(k){return cand[k];})
-    .sort(function(x,y){return y.score-x.score;})[0];
+  var qe=encodeURIComponent(a.title+" Episode "+ep+" "+audioLabel()+" official");
+  var dest={key:"dailymotion",name:"Dailymotion",url:"https://www.dailymotion.com/search/"+qe+"/videos",official:false};
+  (a.links||[]).forEach(function(l){if(l.url&&/dailymotion\.com/i.test(l.url)){dest.url=l.url;dest.official=true;}});
+  return dest;
 }
 function providerLinks(a,ep){
   var b=bestSource(a,ep||1);
