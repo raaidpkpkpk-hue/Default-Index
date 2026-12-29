@@ -83,6 +83,7 @@ h3.sub{font-size:16px;margin:12px 0 6px}
 .sitecard .sbody small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#555;font-size:12.5px;line-height:1.3;min-height:32px;margin-top:2px}
 .sitecard .sbody .cat{color:#888;font-size:11.5px;display:block;margin-top:3px}
 .sitecard .del{position:absolute;top:6px;right:6px;z-index:3;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid #ddd;font-size:15px;line-height:1;display:grid;place-items:center}
+.sitecard .copygo{position:absolute;bottom:6px;right:6px;z-index:3;background:rgba(255,255,255,.92);border:1px solid #ddd;border-radius:999px;font-size:11px;font-weight:700;color:#333;padding:2px 8px}
 .sitecard .feat{position:absolute;top:6px;left:6px;z-index:3;background:#111;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px}
 .soon{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;max-width:640px;margin:10px auto;text-align:center}
 .soon img{width:100%;height:220px;object-fit:cover;display:block}
@@ -254,16 +255,16 @@ body.fs-on .toast{display:none!important}.loadingnote{text-align:center;color:#5
     <span class="sites">
       <a href="#" id="sitesBtn" aria-haspopup="true">My Sites &#9662;</a>
       <span class="panel" id="sitesPanel"><h4>Rida's sites</h4>
-        <a class="site" href="https://jakobegames.cc.cd/" target="_blank" rel="noopener"><b>Jakobe Games</b><small>2,000 free games</small></a>
-        <a class="site" href="https://theaihorizon.cc.cd/" target="_blank" rel="noopener"><b>The AI Horizon</b><small>AI tools &amp; news</small></a>
-        <a class="site" href="https://aboutgta6.cc.cd/" target="_blank" rel="noopener"><b>About GTA 6</b><small>All about GTA VI</small></a>
-        <a class="site" href="https://openupscaler.cc.cd/" target="_blank" rel="noopener"><b>Open Upscaler</b><small>Free AI photo upscaler</small></a>
-        <a class="site" href="https://violetvideo.cc.cd/" target="_blank" rel="noopener"><b>VioletVideo</b><small>Video upscaler studio</small></a>
+        <a class="site" href="https://jakobegames.cc.cd/?utm_source=defaultindex&utm_medium=referral" target="_blank" rel="noopener"><b>Jakobe Games</b><small>2,000 free games</small></a>
+        <a class="site" href="https://theaihorizon.cc.cd/?utm_source=defaultindex&utm_medium=referral" target="_blank" rel="noopener"><b>The AI Horizon</b><small>AI tools &amp; news</small></a>
+        <a class="site" href="https://aboutgta6.cc.cd/?utm_source=defaultindex&utm_medium=referral" target="_blank" rel="noopener"><b>About GTA 6</b><small>All about GTA VI</small></a>
+        <a class="site" href="https://openupscaler.cc.cd/?utm_source=defaultindex&utm_medium=referral" target="_blank" rel="noopener"><b>Open Upscaler</b><small>Free AI photo upscaler</small></a>
+        <a class="site" href="https://violetvideo.cc.cd/?utm_source=defaultindex&utm_medium=referral" target="_blank" rel="noopener"><b>VioletVideo</b><small>Video upscaler studio</small></a>
         <a class="site" href="#" onclick="return false"><b>Default Index</b><small>Links, anime, games, tools</small><span class="now">You are here</span></a>
       </span>
     </span>
     <a href="https://mail.google.com/mail/?view=cm&fs=1&to=raaidpkpkpk%40gmail.com&su=Support%20Default%20Index%20-%20Buy%20me%20a%20coffee" target="_blank" rel="noopener">Buy me a coffee</a>
-    <a href="https://github.com/raaidpkpkpk-hue" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://github.com/raaidpkpkpk-hue?utm_source=defaultindex&utm_medium=referral" target="_blank" rel="noopener">GitHub</a>
   </div>
   <nav class="main" id="nav"><button data-v="home" class="on">Home</button><button data-v="anime">Anime</button><button data-v="AI">AI</button><button data-v="Movies/TV">Movies/TV</button><button data-v="Music">Music</button><button data-v="Sports">Sports</button><button data-v="Games">Games</button><button data-v="Streams">Streams</button><button data-v="News">News</button><button data-v="Coding">Coding</button><button data-v="Design">Design</button><button data-v="Study">Study</button><button data-v="Money">Money</button><button data-v="Health">Health</button><button data-v="Travel">Travel</button><button data-v="Food">Food</button><button data-v="Shopping">Shopping</button><button data-v="Social">Social</button><button data-v="Tools">Tools</button></nav>
 </div></header>
@@ -276,7 +277,7 @@ body.fs-on .toast{display:none!important}.loadingnote{text-align:center;color:#5
       <p>One index for everything. Search Crunchyroll anime, movies, songs, games, books, places, recipes, code and articles live — plus hand-picked links for AI, sports, streaming, news, study, money, travel, food, shopping and more.</p>
       <div class="quick">
         <button class="btn" onclick="go('anime')">Crunchyroll anime — episodes &amp; Play</button>
-        <a class="btn ghost" href="https://jakobegames.cc.cd/" target="_blank" rel="noopener">Play 2,000 free games</a>
+        <a class="btn ghost" href="https://jakobegames.cc.cd/?utm_source=defaultindex&utm_medium=referral" target="_blank" rel="noopener">Play 2,000 free games</a>
       </div>
     </div>
     <section><div class="shead"><h2>Categories</h2><p>Browse the index</p></div><div class="tiles" id="tiles"></div></section>
@@ -773,7 +774,7 @@ function resolveCrunchyrollUrl(a,ep){
 function prefetchPlay(a,ep){
   resolveCrunchyrollUrl(a,ep).then(function(url){
     if(current!==a||epSel!==ep)return;
-    var b=document.getElementById("bigPlay");if(b)b.href=url;
+    var b=document.getElementById("bigPlay");if(b)b.href=withSource(url);
     var n=document.getElementById("playNote");
     if(n)n.textContent=/\/watch\//.test(url)
       ?"Play opens this exact episode on Crunchyroll — tap fullscreen in their player. Crunchyroll may ask you to sign in or subscribe."
@@ -782,7 +783,7 @@ function prefetchPlay(a,ep){
 }
 function providerLinks(a,ep){
   var url=crunchyrollEpisodeUrl(a,ep||1);
-  return '<a class="bigplay" id="bigPlay" href="'+esc(url)+'" target="_blank" rel="noopener">▶ Play'+(ep?" Episode "+ep:"")+' on Crunchyroll — '+esc(audioLabel())+'</a>'
+  return '<a class="bigplay" id="bigPlay" href="'+esc(withSource(url))+'" target="_blank" rel="noopener">▶ Play'+(ep?" Episode "+ep:"")+' on Crunchyroll — '+esc(audioLabel())+'</a>'
    +'<div class="epnote" id="playNote">Play opens Crunchyroll straight away — tap fullscreen in their player. Crunchyroll may ask you to sign in or subscribe; availability varies by country.</div>';
 }
 function watchLinks(a){return providerLinks(a,0);}
@@ -1250,9 +1251,43 @@ function iconURL(l){
   if(ICONSLUG[l.name])return "https://cdn.simpleicons.org/"+ICONSLUG[l.name];
   try{return "https://www.google.com/s2/favicons?domain="+encodeURIComponent(new URL(l.url).hostname)+"&sz=128";}catch(e){return "";}
 }
+
+/* ---------- source links (rida, 2026-12-29) ----------
+   Every outbound card link carries ?utm_source=defaultindex&utm_medium=referral
+   so the destination site can see the visitor came from Default Index.
+   Clean shareable form: defaultindex.cc.cd/go/<slug> (e.g. /go/chatgpt,
+   /go/gemini, /go/spotify, /go/jakobe-games) — routed by 404.html, which
+   redirects to the site with the same utm tags. */
+var UTM_SKIP_HOSTS={"defaultindex.cc.cd":1,"mail.google.com":1};
+function withSource(url){
+  try{
+    var u=new URL(url);
+    if(u.protocol!=="http:"&&u.protocol!=="https:")return url;
+    if(UTM_SKIP_HOSTS[u.hostname])return url;
+    if(!u.searchParams.has("utm_source"))u.searchParams.set("utm_source","defaultindex");
+    if(!u.searchParams.has("utm_medium"))u.searchParams.set("utm_medium","referral");
+    return u.toString();
+  }catch(e){return url;}
+}
+function slugify(name){
+  return String(name||"").toLowerCase().replace(/&/g," and ").replace(/\+/g," plus ")
+    .replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"site";
+}
+/* assign each hand-picked card its /go/<slug>; first card wins a slug,
+   a different site with the same name gets -2, -3, ... (404.html map is
+   generated with this exact logic, so copy links always resolve) */
+(function(){
+  var taken={};
+  LINKS.forEach(function(l){
+    var base=slugify(l.name),slug=base,n=2;
+    while(taken[slug]&&taken[slug]!==l.url){slug=base+"-"+n;n++;}
+    taken[slug]=l.url;l.slug=slug;
+  });
+})();
+function goLink(l){return "https://defaultindex.cc.cd/go/"+l.slug;}
 function siteCardHTML(l,extra){
   var photo=!!PHOTOCOVER[l.name],hue=(typeof l.hue==="number"?l.hue:210);
-  return '<a class="sitecard" href="'+esc(l.url)+'" target="_blank" rel="noopener">'
+  return '<a class="sitecard" href="'+esc(withSource(l.url))+'" target="_blank" rel="noopener">'
   +'<span class="scover" style="background:hsl('+hue+',38%,91%)"><span class="letter">'+esc((l.name||"?").charAt(0).toUpperCase())+'</span>'
   +'<img class="'+(photo?"photo":"icon")+'" src="'+esc(iconURL(l))+'" alt="'+esc(l.name)+' icon" loading="lazy" onerror="this.style.display=\'none\'">'
   +(l.name==="Jakobe Games"?'<span class="feat">Featured</span>':"")+'</span>'
@@ -1260,7 +1295,8 @@ function siteCardHTML(l,extra){
   +(extra||"")+'</a>';
 }
 function linkCard(l,i){
-  var extra='<button class="del" style="right:'+(l.mine?'40px':'6px')+';color:'+(isFav(l)?'#7a5b00':'#999999')+'" data-fav="'+esc(l.url)+'" aria-label="Favorite">'+(isFav(l)?'★':'☆')+'</button>'
+  var extra=(l.slug?'<button class="copygo" data-copy-go="'+esc(l.slug)+'" aria-label="Copy Default Index link for '+esc(l.name)+'" title="Copy shareable link: defaultindex.cc.cd/go/'+esc(l.slug)+'">⧉ Copy link</button>':'')
+  +'<button class="del" style="right:'+(l.mine?'40px':'6px')+';color:'+(isFav(l)?'#7a5b00':'#999999')+'" data-fav="'+esc(l.url)+'" aria-label="Favorite">'+(isFav(l)?'★':'☆')+'</button>'
   +(l.mine?'<button class="del" data-del-link="'+l.idx+'" aria-label="Delete link">✕</button>':'');
   return siteCardHTML(l,extra);
 }
@@ -1314,6 +1350,11 @@ document.getElementById("addForm").addEventListener("submit",function(e){
   toast("Added \\u201C"+name+"\\u201D to your links");
 });
 document.addEventListener("click",function(e){
+  var cp=e.target.closest("[data-copy-go]");
+  if(cp){e.preventDefault();e.stopPropagation();var link="https://defaultindex.cc.cd/go/"+cp.dataset.copyGo;
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(function(){toast("Copied "+link);},function(){toast(link);});
+    else toast(link);
+    return;}
   var f=e.target.closest("[data-fav]");
   if(f){e.preventDefault();e.stopPropagation();var u=f.dataset.fav,i=FAVS.indexOf(u);
     if(i>-1){FAVS.splice(i,1);toast("☆ Removed from favorites");}else{FAVS.push(u);toast("★ Added to favorites");}
