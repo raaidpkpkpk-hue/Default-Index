@@ -595,7 +595,7 @@ var resolveCache={},resolvedExact={};
 function resolveExact(a,ep){
   var key=a.id+"|"+ep+"|"+audioMode+"|"+audioLang;
   if(resolveCache[key])return resolveCache[key];
-  try{var saved=localStorage.getItem("di-yt-"+key);if(saved){var sv=JSON.parse(saved);if(sv&&(sv.id||sv.url))return resolveCache[key]=Promise.resolve(sv);}}catch(e){}
+  try{var saved=localStorage.getItem("di-yt-"+key);if(saved){var sv=JSON.parse(saved);if(sv&&(sv.id||sv.url)&&!/bilibili/i.test(sv.url||""))return resolveCache[key]=Promise.resolve(sv);}}catch(e){}
   var p=(function(){
     /* 1. AniList knows the exact episode video */
     var exact=null;
@@ -603,7 +603,7 @@ function resolveExact(a,ep){
       var nums=epNumbersIn(e.title||"");
       var id=ytId(e.url);
       if(id&&ep&&nums.indexOf(ep)>-1&&!/trailer|preview/i.test(e.title||""))exact={id:id,title:e.title,author:e.site||"Official YouTube",score:1000};
-      else if(e.url&&ep&&nums.indexOf(ep)>-1&&/dailymotion\.com|bilibili\.tv|tubitv\.com|pluto\.tv|retrocrush\.tv|watch\.plex\.tv/.test(e.url)&&!/trailer|preview/i.test(e.title||""))exact={url:e.url,title:e.title,author:e.site||"Official",score:900};
+      else if(e.url&&ep&&nums.indexOf(ep)>-1&&/dailymotion\.com|tubitv\.com|pluto\.tv|retrocrush\.tv|watch\.plex\.tv/.test(e.url)&&!/trailer|preview/i.test(e.title||""))exact={url:e.url,title:e.title,author:e.site||"Official",score:900};
     });
     if(exact)return Promise.resolve(exact);
     /* 2. search official channels for the exact episode */
@@ -640,15 +640,17 @@ function resolveExact(a,ep){
    If it is not free there, Play offers these licensed free services with
    exact title/episode searches. No pirate sites, ever. Availability and
    sub/dub vary by country (Tubi/Pluto/RetroCrush: mainly US/CA/EU;
-   Bilibili/iQIYI/WeTV: mainly Asia). */
+   iQIYI/WeTV: mainly Asia. Bilibili TV removed: times out in India (user screenshot 2026-12-29)). */
 function slugify(t){return normTxt(t).replace(/ /g,"-");}
-/* Reliability for an India viewer: licensed Asia services that actually
-   open here beat US-only catalogues (Tubi/Pluto/Plex/RetroCrush). An
-   AniList official listing for this exact title beats any generic search. */
-var SRC_RANK={bilibili:90,wetv:85,iqiyi:80,dailymotion:70,tubi:50,pluto:45,plex:40,retrocrush:35};
+/* Reliability for an India viewer: Dailymotion/WeTV/iQIYI actually open
+   here and beat US-only catalogues (Tubi/Pluto/Plex/RetroCrush).
+   Bilibili TV is excluded entirely: www.bilibili.tv timed out for the
+   user in India (ERR_CONNECTION_TIMED_OUT), even as official listing.
+   An AniList official listing for this exact title beats generic search. */
+var SRC_RANK={dailymotion:95,wetv:90,iqiyi:85,tubi:50,pluto:45,plex:40,retrocrush:35};
 function srcKey(site,url){
   var t=(String(site||"")+" "+String(url||"")).toLowerCase();
-  if(/bilibili/.test(t))return"bilibili";
+  if(/bilibili/.test(t))return null; /* unreachable in India: never choose */
   if(/wetv|tencent/.test(t))return"wetv";
   if(/iqiyi|iq\.com/.test(t))return"iqiyi";
   if(/dailymotion/.test(t))return"dailymotion";
@@ -663,7 +665,6 @@ function bestSource(a,ep){
   var cand={
     tubi:{key:"tubi",name:"Tubi",url:"https://tubitv.com/search?q="+q},
     pluto:{key:"pluto",name:"Pluto TV",url:"https://pluto.tv/en/search?q="+q},
-    bilibili:{key:"bilibili",name:"Bilibili TV",url:"https://www.bilibili.tv/en/search-result?q="+q},
     dailymotion:{key:"dailymotion",name:"Dailymotion",url:"https://www.dailymotion.com/search/"+qe+"/videos"},
     retrocrush:{key:"retrocrush",name:"RetroCrush",url:"https://www.retrocrush.tv/find?q="+q},
     plex:{key:"plex",name:"Plex",url:"https://watch.plex.tv/show/"+slugify(a.title)+"/season/1/episode/"+ep},
@@ -698,10 +699,15 @@ function playExact(){
   var a=current,ep=epSel||1,btn=document.getElementById("bigPlay");
   var key=a.id+"|"+ep+"|"+audioMode+"|"+audioLang;
   var known=key in resolvedExact;
-  /* Open the tab inside the click gesture so the straight-to-source
-     jump is never popup-blocked; close it if we embed here instead. */
-  var tab=(!known||!resolvedExact[key]||(resolvedExact[key].url&&!resolvedExact[key].id))
-    ?window.open("about:blank","_blank"):null;
+  /* Never open about:blank (user saw a spinning blank tab). If the
+     prefetched result already says external, open that exact source
+     directly inside the click gesture. If still resolving, open
+     nothing yet: embed here, or show a Watch button to click. */
+  var tab=null;
+  if(known&&(!resolvedExact[key]||(resolvedExact[key].url&&!resolvedExact[key].id))){
+    var preDest=(resolvedExact[key]&&resolvedExact[key].url)?resolvedExact[key].url:bestSource(a,ep).url;
+    tab=window.open(preDest,"_blank");
+  }
   if(btn){btn.disabled=true;btn.textContent="Finding exact Episode "+ep+"…";}
   resolveExact(a,ep).then(function(v){
     if(btn){btn.disabled=false;btn.innerHTML="▶ Play Episode "+ep+" — "+esc(audioLabel());}
@@ -720,10 +726,17 @@ function playExact(){
     /* No exact free video to embed: go straight to the single most
        reliable source for this anime (official listing first). */
     var dest=(v&&v.url)?{name:v.author||"Official source",url:v.url}:bestSource(a,ep);
-    if(tab){tab.location.href=dest.url;}
-    else if(!window.open(dest.url,"_blank")){
-      var note=document.getElementById("playNote");
-      if(note)note.innerHTML='Popup blocked — <a href="'+esc(dest.url)+'" target="_blank" rel="noopener">▶ Watch Episode '+ep+' on '+esc(dest.name)+'</a>';
+    if(tab){ /* already opened straight to dest inside the click */ }
+    else{
+      /* Was still resolving at click time, so a scripted window.open
+         now would be popup-blocked or blank. Show the player panel
+         with one big Watch button instead. */
+      var player=document.getElementById("player"),body=document.getElementById("playerBody");
+      document.getElementById("playerTitle").textContent=a.title+" — Episode "+ep+" · "+audioLabel();
+      document.getElementById("playerOpen").href=dest.url;
+      document.getElementById("playerOpen").textContent=dest.name;
+      body.innerHTML='<div style="padding:28px;text-align:center"><p style="margin:0 0 16px">Exact episode is on '+esc(dest.name)+' (free, no sign-up).</p><a class="bigplay" style="display:inline-block;text-decoration:none" href="'+esc(dest.url)+'" target="_blank" rel="noopener">▶ Watch Episode '+ep+' on '+esc(dest.name)+'</a></div>';
+      player.classList.add("open");
     }
     toast("Opening Episode "+ep+" on "+dest.name+"…");
   });
