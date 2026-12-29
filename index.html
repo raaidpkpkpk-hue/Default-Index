@@ -189,6 +189,16 @@ footer b{color:#111}
 .audiopick select{padding:8px;border:1px solid #999999;border-radius:3px;background:#fff;font:inherit}
 .bigplay{display:block;width:100%;text-align:center;padding:16px;background:#111;color:#fff;font-size:20px;font-weight:800;text-decoration:none;border-radius:3px;margin:8px 0}
 .bigplay:hover{background:#333}
+button.bigplay{border:0;cursor:pointer;font:inherit}
+button.bigplay:disabled{opacity:.6;cursor:wait}
+.player{position:fixed;inset:0;z-index:200;background:#000;display:none;flex-direction:column}
+.player.open{display:flex}
+.player .phead{display:flex;gap:10px;align-items:center;padding:10px 14px;color:#fff;background:#111}
+.player .phead b{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .phead button,.player .phead a{background:#fff;color:#111;border:0;padding:8px 14px;font-weight:700;text-decoration:none;cursor:pointer;border-radius:3px}
+.player iframe{flex:1;width:100%;border:0;background:#000}
+.player .pmsg{color:#fff;padding:24px;font-size:17px;line-height:1.6}
+.player .pmsg a{color:#8ecbff}
 .freesrc{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .freesrc a{padding:8px 12px;border:1px solid #111;color:#111;text-decoration:none;font-weight:600;background:#fff}
 .freesrc a:hover{background:#111;color:#fff}
@@ -299,11 +309,12 @@ details.morelegal{margin:8px 0;color:#555}details.morelegal summary{cursor:point
 
   <footer>
     <b>Default Index</b> — a hand-picked link directory by Raaid, Kerala.<br>
-    Anime data loads live from AniList and Jikan (MyAnimeList) — search reaches the full database, not just the 50 essentials. Play takes you to that exact episode on free legal sources first — official YouTube channels (Muse Asia, Ani-One), Tubi and Pluto TV, no sign-up needed. Platforms that need an account are listed separately, never first. Default Index does not host episodes. Other live search uses Wikipedia, Open Library, iTunes, TVMaze, GitHub, CheapShark, TheMealDB, CoinGecko, OpenAlex and Open-Meteo.
+    Anime data loads live from AniList and Jikan (MyAnimeList) — search reaches the full database, not just the 50 essentials. Play finds that exact episode video on free official YouTube channels (Muse Asia, Muse India, Ani-One) and plays it here fullscreen, no sign-up needed. If an episode is not free legally in your country, Play says so instead of sending you to a channel page. Default Index does not host episodes. Other live search uses Wikipedia, Open Library, iTunes, TVMaze, GitHub, CheapShark, TheMealDB, CoinGecko, OpenAlex and Open-Meteo.
   </footer>
 </main>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="player" id="player" role="dialog" aria-modal="true"><div class="phead"><b id="playerTitle"></b><button onclick="playerFullscreen()">⛶ Fullscreen</button><a id="playerOpen" href="#" target="_blank" rel="noopener">YouTube</a><button onclick="closePlayer()">✕ Close</button></div><div id="playerBody" style="flex:1;display:flex;flex-direction:column"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -468,33 +479,144 @@ function setAudio(m){audioMode=m;document.querySelectorAll("[data-audio]").forEa
 function setLang(v){audioLang=v;if(epSel)selectEp(epSel);}
 function audioLabel(){return audioMode==="dub"?(audioLang+" dub"):(audioLang==="Japanese"?"Japanese sub":audioLang+" subtitles");}
 function ytSearch(q){return "https://www.youtube.com/results?search_query="+encodeURIComponent(q);}
-/* Free, legal, no-signup sources for the exact episode. Official channels first. */
-function freeSources(a,ep){
-  var t=a.title,out=[],seen={};
-  function add(name,url){if(url&&!seen[url]){seen[url]=1;out.push({name:name,url:url});}}
-  /* exact-episode URLs AniList already knows, when they are on YouTube (free, no sign-up) */
-  (a.streamEps||[]).forEach(function(e){
-    var m=String(e.title||"").match(/episode\s*(\d+)/i);
-    if(ep&&m&&+m[1]===ep&&/youtube\.com|youtu\.be/i.test(e.url||""))add("▶ Play Ep "+ep+" — official YouTube",e.url);
+/* ---- exact-episode resolver: Play must open THE video, never a channel/search page ----
+   1) AniList streamingEpisodes exact YouTube URL for that episode
+   2) public Invidious/Piped search APIs (CORS-open), scored for official channel +
+      exact episode number + sub/dub language + full-episode length.
+   Channel links from AniList externalLinks are NEVER used as Play (that was the bug:
+   Attack on Titan Ep 2 opened the official channel page, not episode 2). */
+function ytId(url){var m=String(url||"").match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);return m?m[1]:null;}
+function normTxt(x){return String(x||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
+var OFFICIAL_CH=["muse asia","muse india","muse in","ani one","ani one asia","ani one india","crunchyroll","crunchyroll dubs","anime manga official","viz media","viz","toei animation","bandai namco","aniplex","kadokawa","medialink","its anime","tms anime","discotek","retrocrush","hidive","funimation","pokemon official","yu gi oh","digimon","gundaminfo","sunrise","pony canyon","avex","netflix anime"];
+function epNumbersIn(title){
+  var t=" "+normTxt(title)+" ",nums=[],m,re=/(?:episode|ep|e)\s*0*(\d{1,4})\b/g;
+  while((m=re.exec(t)))nums.push(+m[1]);
+  re=/s\d{1,2}\s*e\s*0*(\d{1,4})\b/g;while((m=re.exec(t)))nums.push(+m[1]);
+  return nums;
+}
+function scoreVideo(v,a,ep){
+  var title=v.title||"",nt=normTxt(title),na=normTxt(v.author||"");
+  if(!v.id||!/^[A-Za-z0-9_-]{11}$/.test(v.id))return -999;
+  if(/\b(trailer|teaser|preview|reaction|reacts|review|explained|explains|explanation|recap|amv|clip|scene|comparison|versus|vs|manga|opening|ending|ost|song|cover|parody|abridged|fan|edit|moments|funny|breakdown|theory|news|update|release date|live action|ai|highlights|marathon|announcement)\b/.test(nt))return -999;
+  var nums=epNumbersIn(title);
+  if(ep&&nums.indexOf(ep)<0)return -999; /* exact episode or nothing */
+  function wordHits(t){var ws=normTxt(t).split(" ").filter(function(w){return w.length>2&&["the","and","season"].indexOf(w)<0;});
+    return{words:ws,hits:ws.filter(function(w){return nt.indexOf(w)>-1;}).length};}
+  var wh=wordHits(a.title);
+  if(a.altTitle){var wh2=wordHits(a.altTitle);if(wh2.words.length&&wh2.hits/wh2.words.length>=(wh.words.length?wh.hits/wh.words.length:0))wh=wh2;}
+  var words=wh.words,hits=wh.hits;
+  if(words.length&&hits<(words.length<=3?words.length:Math.ceil(words.length/2)))return -999;
+  var dur=v.duration||0;
+  if(dur&&dur<240)return -999;
+  if(dur>5400)return -999;
+  var score=hits*10;
+  if(dur>=900&&dur<=2100)score+=25;else if(dur>=480)score+=10;
+  var official=OFFICIAL_CH.some(function(c){return na===c||na.indexOf(c)>-1;})||/\bofficial\b/.test(na);
+  v.official=official;if(official)score+=60;
+  if(v.verified)score+=15;
+  var lang=audioLang.toLowerCase();
+  ["english","hindi","tamil","telugu","malayalam","japanese","bangla","indonesian","spanish"].forEach(function(L){
+    if(L!==lang&&(nt.indexOf(L+" dub")>-1||nt.indexOf(L+" dubbed")>-1))score-=90;
   });
-  (a.links||[]).forEach(function(l){if(/youtube/i.test(l.site||"")||/youtube\.com|youtu\.be/i.test(l.url||""))add("▶ "+l.site+" (official YouTube)",l.url);});
-  var q=t+(ep?" episode "+ep:"")+" "+audioLabel();
-  var yt=[["Muse Asia — official YouTube",ytSearch(q+" Muse Asia")],
-          ["Ani-One Asia — official YouTube",ytSearch(q+" Ani-One Asia")],
-          ["Ani-One — official YouTube",ytSearch(q+" Ani-One")],
-          ["Official YouTube",ytSearch(q+" official")]];
-  var free2=[["Tubi — free, no sign-up","https://tubitv.com/search/"+encodeURIComponent(t)],
-             ["Pluto TV — free, no sign-up","https://pluto.tv/search/details/"+encodeURIComponent(t)]];
-  /* English dub lives on free-with-ads services more often; sub lives on official YouTube */
-  var order=(audioMode==="dub"&&audioLang==="English")?free2.concat(yt):yt.concat(free2);
-  order.forEach(function(x){add(x[0],x[1]);});
-  return out;
+  if(audioMode==="dub"){
+    if(nt.indexOf(lang+" dub")>-1||nt.indexOf(lang+" dubbed")>-1)score+=35;
+    else if(/\bdub\b|\bdubbed\b/.test(nt))score+=8;
+    else if(/\bsub\b|subtitle/.test(nt))score-=25;
+  }else{
+    if(nt.indexOf("en sub")>-1||nt.indexOf("english sub")>-1||nt.indexOf(lang+" sub")>-1||/subtitle/.test(nt))score+=35;
+    else if(/\bdub\b|\bdubbed\b/.test(nt))score-=12; /* exact official dub still beats nothing */
+  }
+  if(nt.indexOf("full episode")>-1||nt.indexOf("full anime")>-1)score+=10;
+  return score;
+}
+function fetchJSON(url,ms){
+  var ctl=("AbortController" in window)?new AbortController():null;
+  var t=ctl?setTimeout(function(){ctl.abort();},ms||9000):0;
+  return fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){if(t)clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json();});
+}
+function searchVideos(q){
+  var jobs=[
+    fetchJSON("https://yt.chocolatemoo53.com/api/v1/search?type=video&q="+encodeURIComponent(q)).then(function(j){
+      return (Array.isArray(j)?j:[]).map(function(v){return{id:v.videoId,title:v.title,author:v.author,duration:v.lengthSeconds||0,verified:!!v.authorVerified};});}),
+    fetchJSON("https://api.piped.private.coffee/search?filter=videos&q="+encodeURIComponent(q)).then(function(j){
+      return ((j&&j.items)||[]).map(function(v){return{id:ytId(v.url),title:v.title,author:v.uploaderName,duration:v.duration||0,verified:!!v.uploaderVerified};});}),
+    fetchJSON("https://pipedapi.ducks.party/search?filter=videos&q="+encodeURIComponent(q)).then(function(j){
+      return ((j&&j.items)||[]).map(function(v){return{id:ytId(v.url),title:v.title,author:v.uploaderName,duration:v.duration||0,verified:!!v.uploaderVerified};});})
+  ];
+  return Promise.all(jobs.map(function(p){return p.catch(function(){return[];});})).then(function(all){
+    var seen={},out=[];all.forEach(function(list){list.forEach(function(v){if(v.id&&!seen[v.id]){seen[v.id]=1;out.push(v);}});});return out;});
+}
+var resolveCache={};
+function resolveExact(a,ep){
+  var key=a.id+"|"+ep+"|"+audioMode+"|"+audioLang;
+  if(resolveCache[key])return resolveCache[key];
+  try{var saved=localStorage.getItem("di-yt-"+key);if(saved){var sv=JSON.parse(saved);if(sv&&sv.id)return resolveCache[key]=Promise.resolve(sv);}}catch(e){}
+  var p=(function(){
+    /* 1. AniList knows the exact episode video */
+    var exact=null;
+    (a.streamEps||[]).forEach(function(e){
+      var nums=epNumbersIn(e.title||"");
+      var id=ytId(e.url);
+      if(id&&ep&&nums.indexOf(ep)>-1&&!/trailer|preview/i.test(e.title||""))exact={id:id,title:e.title,author:e.site||"Official YouTube",score:1000};
+    });
+    if(exact)return Promise.resolve(exact);
+    /* 2. search official channels for the exact episode */
+    var nn=(ep<10?"0":"")+ep;
+    var audioQ=audioMode==="dub"?(audioLang+" Dub"):(audioLang==="English"?"EN Sub":audioLang+" Sub");
+    var queries=[
+      a.title+" Episode "+nn+" "+audioQ+" Muse Ani-One",
+      a.title+" Episode "+ep+" "+audioLabel()+" official",
+      a.title+" EP"+nn+" "+audioQ,
+      a.title+" S1E"+nn+" "+audioQ
+    ];
+    if(a.altTitle&&normTxt(a.altTitle)!==normTxt(a.title))queries.push(a.altTitle+" Episode "+nn+" "+audioQ+" Muse Ani-One");
+    function tryQuery(i,best){
+      if(i>=queries.length)return Promise.resolve(best&&best.official&&best.score>=70?best:null);
+      return searchVideos(queries[i]).then(function(list){
+        list.forEach(function(v){v.score=scoreVideo(v,a,ep);if(!best||v.score>best.score)best=v;});
+        if(best&&best.score>=95)return best; /* official + exact + right audio: done */
+        return tryQuery(i+1,best);
+      });
+    }
+    return tryQuery(0,null);
+  })();
+  resolveCache[key]=p.then(function(v){
+    if(v&&v.id){try{localStorage.setItem("di-yt-"+key,JSON.stringify({id:v.id,title:v.title,author:v.author}));}catch(e){}}
+    else delete resolveCache[key];
+    return v;
+  });
+  return resolveCache[key];
 }
 function providerLinks(a,ep){
-  var free=freeSources(a,ep);
-  return '<a class="bigplay" href="'+esc(free[0].url)+'" target="_blank" rel="noopener">▶ Play'+(ep?" Episode "+ep:"")+' — '+esc(audioLabel())+'</a>';
+  return '<button class="bigplay" id="bigPlay" onclick="playExact()">▶ Play'+(ep?" Episode "+ep:"")+' — '+esc(audioLabel())+'</button>'
+   +'<div class="epnote" id="playNote">Opens the exact episode video here, fullscreen. Free official sources, no sign-up.</div>';
 }
 function watchLinks(a){return providerLinks(a,0);}
+function playerFullscreen(){var el=document.getElementById("player");if(el.requestFullscreen)el.requestFullscreen().catch(function(){});}
+function closePlayer(){
+  var el=document.getElementById("player");el.classList.remove("open");
+  document.getElementById("playerBody").innerHTML="";
+  if(document.fullscreenElement)document.exitFullscreen().catch(function(){});
+}
+function playExact(){
+  var a=current,ep=epSel||1,btn=document.getElementById("bigPlay");
+  if(btn){btn.disabled=true;btn.textContent="Finding exact Episode "+ep+"…";}
+  resolveExact(a,ep).then(function(v){
+    if(btn){btn.disabled=false;btn.innerHTML="▶ Play Episode "+ep+" — "+esc(audioLabel());}
+    var player=document.getElementById("player"),body=document.getElementById("playerBody");
+    document.getElementById("playerTitle").textContent=a.title+" — Episode "+ep+" · "+audioLabel()+(v&&v.author?" · "+v.author:"");
+    player.classList.add("open");
+    if(v&&v.id){
+      document.getElementById("playerOpen").href="https://www.youtube.com/watch?v="+v.id;
+      body.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+v.id+'?autoplay=1&rel=0&playsinline=1" title="'+esc(v.title||a.title)+'" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+      playerFullscreen();
+    }else{
+      var q=a.title+" episode "+ep+" "+audioLabel()+" Muse Ani-One official";
+      document.getElementById("playerOpen").href=ytSearch(q);
+      body.innerHTML='<div class="pmsg"><b>No free official Episode '+ep+' ('+esc(audioLabel())+') found on YouTube right now.</b><br>It may not be free legally in your country, or this dub/sub does not exist yet. Try the other audio option, or <a href="'+esc(ytSearch(q))+'" target="_blank" rel="noopener">search the exact episode on YouTube</a>.</div>';
+    }
+  });
+}
 /* ---------- episode selector: every anime, every episode ---------- */
 var epSel=0,epTitles={},epPageLoaded=0;
 function epTotal(a){return a.eps||(a.nextEp?a.nextEp-1:0)||(WL[a.id]&&WL[a.id].eps)||0;}
@@ -545,6 +667,7 @@ function selectEp(n){
   var t=epTitles[n];
   document.getElementById("epWatch").innerHTML='<div class="epwatchtitle"><b>'+esc(a.title)+' — Episode '+n+(t?': '+esc(t):'')+' · '+esc(audioLabel())+'</b></div>'
    +providerLinks(a,n);
+  resolveExact(a,n); /* prefetch exact video so Play is instant + fullscreen */
 }
 function markWatchedTo(n){ensureWL();WL[current.id].watched=n;if(WL[current.id].eps&&n>=WL[current.id].eps)WL[current.id].status="Completed";else WL[current.id].status="Watching";persistWL();paintTracker();refreshCards();toast("Progress saved — Ep "+n);}
 function loadDubInfo(a){
@@ -597,7 +720,7 @@ function setStatus(s){ensureWL();WL[current.id].status=s;if(s==="Completed"&&WL[
 function closeDetail(){document.getElementById("modal").classList.remove("open");document.getElementById("sheet").innerHTML="";document.body.style.overflow="";refreshCards();}
 document.getElementById("modal").addEventListener("click",function(e){if(e.target===this)closeDetail();});
 document.addEventListener("keydown",function(e){
-  if(e.key==="Escape"){closeDetail();document.getElementById("sitesPanel").classList.remove("open");}
+  if(e.key==="Escape"){if(document.getElementById("player").classList.contains("open")){closePlayer();return;}closeDetail();document.getElementById("sitesPanel").classList.remove("open");}
   if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();document.getElementById("q").focus();}
 });
 
@@ -609,7 +732,7 @@ function anilist(query,vars){
 }
 function stripHTML(s){return String(s||"").replace(/<br\s*\/?>/gi," ").replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#0?39;|&apos;/g,"'").replace(/\s+/g," ").trim();}
 function fromAniList(m){
-  return{id:"al"+m.id,anilist:m.id,mal:m.idMal||null,title:(m.title&&(m.title.english||m.title.romaji))||"Untitled",
+  return{id:"al"+m.id,anilist:m.id,mal:m.idMal||null,title:(m.title&&(m.title.english||m.title.romaji))||"Untitled",altTitle:(m.title&&m.title.romaji)||"",
     year:m.seasonYear||"",score:m.averageScore?m.averageScore/10:0,eps:m.episodes||0,
     genres:(m.genres||[]).slice(0,2).join(" · "),syn:stripHTML(m.description).slice(0,340),
     cover:m.coverImage&&(m.coverImage.extraLarge||m.coverImage.large),banner:m.bannerImage,
@@ -624,7 +747,7 @@ function loadCovers(){
       var a=byId["mal"+m.idMal];if(!a)return;
       var t=(m.title&&(m.title.english||m.title.romaji))||"";
       if(!titleMatch(a.title,t)&&!titleMatch(a.title,m.title&&m.title.romaji))return;
-      var f=fromAniList(m);a.cover=f.cover;a.banner=f.banner;a.links=f.links;a.anilist=f.anilist;
+      var f=fromAniList(m);a.cover=f.cover;a.banner=f.banner;a.links=f.links;a.anilist=f.anilist;a.streamEps=f.streamEps;a.status=f.status;a.nextEp=f.nextEp;if(f.eps)a.eps=f.eps;
       if(f.syn&&f.syn.length>40)a.syn=f.syn;
       if(WL[a.id]&&!WL[a.id].cover)WL[a.id].cover=f.cover;
     });
