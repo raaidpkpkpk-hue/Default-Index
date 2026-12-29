@@ -216,7 +216,14 @@ button.bigplay:disabled{opacity:.6;cursor:wait}
 .freesrc a{padding:8px 12px;border:1px solid #111;color:#111;text-decoration:none;font-weight:600;background:#fff}
 .freesrc a:hover{background:#111;color:#fff}
 details.morelegal{margin:8px 0;color:#555}details.morelegal summary{cursor:pointer;color:#0645ad}
-.sentinel{height:8px}.loadingnote{text-align:center;color:#555;padding:10px;font-size:14px}
+.sentinel{height:8px}
+/* Fullscreen: our overlay buttons must disappear, never float over video */
+.player:fullscreen .phead,.player:-webkit-full-screen .phead{display:none!important}
+.playerbox:fullscreen .pbar,.playerbox:-webkit-full-screen .pbar{display:none!important}
+.player.fs-hide .phead,.playerbox.fs-hide .pbar{display:none!important}
+.player:fullscreen,.playerbox:fullscreen{background:#000}
+.playerbox:fullscreen video{width:100%;height:100%;max-height:none}
+body.fs-on .toast{display:none!important}.loadingnote{text-align:center;color:#555;padding:10px;font-size:14px}
 </style>
 </head>
 <body>
@@ -248,9 +255,9 @@ details.morelegal{margin:8px 0;color:#555}details.morelegal summary{cursor:point
   <div id="view-home">
     <div class="intro">
       <h1>Default Index</h1>
-      <p>One index for everything. Search millions of anime, movies, songs, games, books, places, recipes, code and articles live — plus hand-picked links for AI, sports, streaming, news, study, money, travel, food, shopping and more.</p>
+      <p>One index for everything. Search Crunchyroll anime, movies, songs, games, books, places, recipes, code and articles live — plus hand-picked links for AI, sports, streaming, news, study, money, travel, food, shopping and more.</p>
       <div class="quick">
-        <button class="btn" onclick="go('anime')">Every anime — episodes &amp; where to watch</button>
+        <button class="btn" onclick="go('anime')">Crunchyroll anime — episodes &amp; Play</button>
         <a class="btn ghost" href="https://jakobegames.cc.cd/" target="_blank" rel="noopener">Play 2,000 free games</a>
       </div>
     </div>
@@ -278,17 +285,17 @@ details.morelegal{margin:8px 0;color:#555}details.morelegal summary{cursor:point
 
   <!-- ANIME -->
   <div id="view-discover" class="hidden">
-    <section style="padding-bottom:0"><div class="shead"><h2>▶ Anime</h2><p>Every anime, most famous first — scroll forever, pick episode + sub/dub, press Play. Free legal sources first, no sign-up.</p></div><div class="filters"><button class="on" onclick="go('anime')">Discover</button><button onclick="go('curated')">★ 50 Essentials</button><button onclick="go('watchlist')">Watchlist <span id="wlCount"></span></button><button onclick="go('library')">My Library</button></div></section>
+    <section style="padding-bottom:0"><div class="shead"><h2>▶ Anime</h2><p>Crunchyroll anime only — most famous first, pick season + episode + sub/dub, press Play and it opens that episode on Crunchyroll.</p></div><div class="filters"><button class="on" onclick="go('anime')">Discover</button><button onclick="go('curated')">★ Crunchyroll Essentials</button><button onclick="go('watchlist')">Watchlist <span id="wlCount"></span></button><button onclick="go('library')">My Library</button></div></section>
     <div class="hero" id="hero"></div>
     <section id="continueSec" class="hidden"><div class="shead"><h2>▶ Continue tracking</h2><p>Pick up right where you left off</p></div><div class="grid" id="continueGrid"></div></section>
     <section><div class="shead"><h2>Trending now</h2><p>What everyone is watching</p><span class="live" id="trendNote"></span></div><div class="grid" id="trendGrid"></div></section>
-    <section><div class="shead"><h2>All anime</h2><p>Most famous first, then less and less famous — just keep scrolling down</p><span class="live" id="topNote"></span></div><div class="grid" id="topGrid"></div><div class="sentinel" id="topSentinel"></div><div class="loadingnote" id="topLoading">Scroll down — more anime loads by itself…</div><button class="btn ghost small loadmore" id="topMore" onclick="loadTop()">Load more anime</button></section>
+    <section><div class="shead"><h2>All Crunchyroll anime</h2><p>Most famous first — keep scrolling, more Crunchyroll titles load by themselves</p><span class="live" id="topNote"></span></div><div class="grid" id="topGrid"></div><div class="sentinel" id="topSentinel"></div><div class="loadingnote" id="topLoading">Scroll down — more Crunchyroll anime loads by itself…</div><button class="btn ghost small loadmore" id="topMore" onclick="loadTop()">Load more Crunchyroll anime</button></section>
     <section><div class="shead"><h2 id="seasonTitle">Seasonal picks</h2><p id="seasonName">Hand-picked favourites while live season data loads</p><span class="live" id="seasonNote"></span></div><div class="grid" id="seasonGrid"></div></section>
   </div>
 
   <!-- CURATED -->
   <div id="view-curated" class="hidden">
-    <section><div class="shead"><h2>★ 50 Anime Essentials</h2><p>One Piece, Naruto, Bleach, Vinland Saga &amp; the greatest ever made — tap any title, pick an episode, and watch it legally.</p></div>
+    <section><div class="shead"><h2>★ Crunchyroll Essentials</h2><p>The greatest anime on Crunchyroll — tap any title, pick season + episode + sub/dub, press Play.</p></div>
     <div class="filters" id="filters"></div><div class="grid" id="curatedGrid"></div></section>
   </div>
 
@@ -322,12 +329,12 @@ details.morelegal{margin:8px 0;color:#555}details.morelegal summary{cursor:point
 
   <footer>
     <b>Default Index</b> — a hand-picked link directory by Raaid, Kerala.<br>
-    Anime data loads live from AniList and Jikan (MyAnimeList) — search reaches the full database, not just the 50 essentials. Play finds that exact episode video on free official YouTube channels (Muse Asia, Muse India, Ani-One) and plays it here fullscreen, no sign-up needed. If an episode is not free legally in your country, Play says so instead of sending you to a channel page. Default Index does not host episodes. Other live search uses Wikipedia, Open Library, iTunes, TVMaze, GitHub, CheapShark, TheMealDB, CoinGecko, OpenAlex and Open-Meteo.
+    Anime catalogue loads live from AniList and shows only titles with a Crunchyroll listing (about 2,000 titles — the exact count shown is what AniList data confirms). Play opens that exact episode on Crunchyroll; Crunchyroll may ask you to sign in or subscribe, and availability varies by country. Default Index does not host episodes. Other live search uses Wikipedia, Open Library, iTunes, TVMaze, GitHub, CheapShark, TheMealDB, CoinGecko, OpenAlex and Open-Meteo.
   </footer>
 </main>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
-<div class="player" id="player" role="dialog" aria-modal="true"><div class="phead"><b id="playerTitle"></b><button onclick="playerFullscreen()">⛶ Fullscreen</button><a id="playerOpen" href="#" target="_blank" rel="noopener">YouTube</a><button onclick="closePlayer()">✕ Close</button></div><div id="playerBody" style="flex:1;display:flex;flex-direction:column"></div></div>
+<div class="player" id="player" role="dialog" aria-modal="true"><div class="phead"><b id="playerTitle"></b><button onclick="playerFullscreen()">⛶ Fullscreen</button><a id="playerOpen" href="#" target="_blank" rel="noopener" style="display:none">Open</a><button onclick="closePlayer()">✕ Close</button></div><div id="playerBody" style="flex:1;display:flex;flex-direction:column"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -402,6 +409,7 @@ function toast(m){var t=document.getElementById("toast");t.textContent=m;t.class
 
 /* ---------- cards ---------- */
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function normTxt(x){return String(x||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
 function posterStyle(a){return "background:#f0f0f0";}
 function displayTitle(t){
   return String(t||"").replace(/\s*[:\-–]?\s*(Season|Part|Cour)\s*\d+\s*$/i,"")
@@ -418,7 +426,7 @@ function cardHTML(a,rank){
   +'<span class="play"><i>▶</i></span></span>'
   +'<span class="cbody"><b>'+esc(a.title)+'</b><small>'+esc([a.year,a.eps?a.eps+" eps":"",a.genres].filter(Boolean).join(" · "))+'</small>'
   +(w&&w.watched?'<span class="prog"><i style="width:'+pct+'%"></i></span><small>Ep '+w.watched+(w.eps?" / "+w.eps:"")+' · '+esc(w.status)+'</small>':'')
-  +'<span class="crow"><small>'+(w?" In watchlist":"Tap for episodes")+'</small><span class="add'+(w?" in":"")+'" data-add="'+a.id+'" role="button" aria-label="Toggle watchlist">'+(w?"":"+")+'</span></span>'
+  +'<span class="crow"><small>'+(w?" In watchlist":(a.crunchyroll?"Crunchyroll · episodes":"Tap for episodes"))+'</small><span class="add'+(w?" in":"")+'" data-add="'+a.id+'" role="button" aria-label="Toggle watchlist">'+(w?"":"+")+'</span></span>'
   +'</span></button>';
 }
 /* One card per anime: seasons/parts of the same franchise collapse into the
@@ -453,10 +461,10 @@ function renderGrid(el,list,ranked){
   list=dedupeSeasons(list);
   el.innerHTML=list.length?list.map(function(a,i){return cardHTML(a,ranked?i+1:0);}).join(""):'<div class="empty"><b>Nothing here yet</b>Try another search.</div>';
 }
-function refreshCards(){renderCurated();renderGrid(document.getElementById("trendGrid"),TREND,true);renderGrid(document.getElementById("seasonGrid"),SEASON,false);if(TOP.length)renderGrid(document.getElementById("topGrid"),TOP,true);renderWatchlist();}
+function refreshCards(){renderCurated();if(TREND.length)renderGrid(document.getElementById("trendGrid"),TREND,true);if(SEASON.length)renderGrid(document.getElementById("seasonGrid"),SEASON,false);if(TOP.length)renderGrid(document.getElementById("topGrid"),TOP,true);renderWatchlist();}
 
 /* ---------- views ---------- */
-var TREND=CURATED.slice(0,12),SEASON=CURATED.slice(24,36),SEARCH=null,TOP=[],topPage=0,searchPage=1,searchTotal=0,searchQ="",TOP_SEEN={ids:{},titles:{}},SEARCH_SEEN={ids:{},titles:{}};
+var TREND=[],SEASON=[],curatedChecked=false,SEARCH=null,TOP=[],topPage=0,searchPage=1,searchTotal=0,searchQ="",TOP_SEEN={ids:{},titles:{}},SEARCH_SEEN={ids:{},titles:{}};
 var CATS=["AI", "Movies/TV", "Music", "Sports", "Games", "Streams", "News", "Coding", "Design", "Study", "Money", "Health", "Travel", "Food", "Shopping", "Social", "Tools"];
 function show(id){["home","cat","search","discover","curated","watchlist","library"].forEach(function(x){document.getElementById("view-"+x).classList.toggle("hidden",x!==id);});}
 function go(v){
@@ -482,19 +490,21 @@ function findAnime(id){
 }
 
 /* ---------- hero ---------- */
-var HERO=[CURATED[0],CURATED[5],CURATED[6],CURATED[25],CURATED[4]],heroI=0,heroTimer=null;
+var HERO=[],heroI=0,heroTimer=null;
 function renderHero(){
-  var a=HERO[heroI],h=document.getElementById("hero");
+  var h=document.getElementById("hero");
+  if(!HERO.length){h.innerHTML='<div class="hero-in"><span class="kicker">Crunchyroll anime</span><h1>About 2,000 anime, one Play button</h1><p>Loading Crunchyroll titles from AniList — most famous first. Pick a card, choose season, episode and sub/dub, then press Play to open that episode on Crunchyroll.</p></div>';return;}
+  var a=HERO[heroI%HERO.length];
   h.innerHTML=(a.banner||a.cover?'<img class="bgimg" src="'+esc(a.banner||a.cover)+'" alt="">':'')
-  +'<div class="shade"></div><div class="hero-in"><span class="kicker">Featured anime</span>'
+  +'<div class="shade"></div><div class="hero-in"><span class="kicker">Featured on Crunchyroll</span>'
   +'<h1>'+esc(a.title)+'</h1><p>'+esc(a.syn)+'</p>'
-  +'<div class="meta"><span class="chip score">★ '+a.score.toFixed(1)+'</span><span class="chip">'+a.year+'</span><span class="chip">'+a.eps+' episodes</span><span class="chip">'+esc(a.genres)+'</span></div>'
-  +'<button class="btn" onclick="openDetail(HERO[heroI])">▶ Episodes &amp; watch</button> '
-  +'<button class="btn ghost" onclick="toggleWL(HERO[heroI]);renderHero()">'+(inWL(a.id)?" In watchlist":"＋ Watchlist")+'</button></div>'
-  +'<div class="hero-dots">'+HERO.map(function(_,i){return '<button aria-label="Featured '+(i+1)+'" class="'+(i===heroI?"on":"")+'" onclick="setHero('+i+')"></button>';}).join("")+'</div>';
+  +'<div class="meta"><span class="chip score">★ '+Number(a.score||0).toFixed(1)+'</span><span class="chip">'+a.year+'</span><span class="chip">'+a.eps+' episodes</span><span class="chip">'+esc(a.genres)+'</span><span class="chip">Crunchyroll</span></div>'
+  +'<button class="btn" onclick="openDetail(HERO[heroI%HERO.length])">▶ Episodes &amp; watch</button> '
+  +'<button class="btn ghost" onclick="toggleWL(HERO[heroI%HERO.length]);renderHero()">'+(inWL(a.id)?" In watchlist":"＋ Watchlist")+'</button></div>'
+  +'<div class="hero-dots">'+HERO.map(function(_,i){return '<button aria-label="Featured '+(i+1)+'" class="'+(i===heroI%HERO.length?"on":"")+'" onclick="setHero('+i+')"></button>';}).join("")+'</div>';
 }
 function setHero(i){heroI=i;renderHero();restartHero();}
-function restartHero(){clearInterval(heroTimer);heroTimer=setInterval(function(){heroI=(heroI+1)%HERO.length;renderHero();},7000);}
+function restartHero(){clearInterval(heroTimer);heroTimer=setInterval(function(){if(HERO.length){heroI=(heroI+1)%HERO.length;renderHero();}},7000);}
 
 /* ---------- curated + filters ---------- */
 var FILTER="All";
@@ -504,8 +514,12 @@ function renderFilters(){
 }
 function setFilter(g){FILTER=g;renderFilters();renderCurated();}
 function renderCurated(){
-  var list=FILTER==="All"?CURATED:CURATED.filter(function(a){return a.genres.indexOf(FILTER)>-1;});
-  renderGrid(document.getElementById("curatedGrid"),list,false);
+  var el=document.getElementById("curatedGrid");
+  if(!curatedChecked){el.innerHTML='<div class="empty"><b>Checking Crunchyroll listings…</b>Only titles AniList confirms on Crunchyroll will show here.</div>';return;}
+  var base=CURATED.filter(function(a){return a.crunchyroll;});
+  var list=FILTER==="All"?base:base.filter(function(a){return a.genres.indexOf(FILTER)>-1;});
+  if(!list.length){el.innerHTML='<div class="empty"><b>No Crunchyroll essentials in this filter</b>Try All, or scroll the full Crunchyroll catalogue in Discover.</div>';return;}
+  renderGrid(el,list,false);
 }
 
 /* ---------- watchlist ---------- */
@@ -517,7 +531,7 @@ function renderContinue(){
 }
 function renderWatchlist(){
   var ids=Object.keys(WL),el=document.getElementById("wlBody");
-  if(!ids.length){el.innerHTML='<div class="empty"><b>Your watchlist is empty</b>Tap ＋ on any anime — One Piece, Vinland Saga, anything — and it will live here with your episode progress.<br><br><button class="btn small" onclick="go(\'curated\')">Browse the 50 Essentials</button></div>';return;}
+  if(!ids.length){el.innerHTML='<div class="empty"><b>Your watchlist is empty</b>Tap ＋ on any anime — One Piece, Vinland Saga, anything — and it will live here with your episode progress.<br><br><button class="btn small" onclick="go(\'curated\')">Browse Crunchyroll Essentials</button></div>';return;}
   el.innerHTML='<div class="grid">'+ids.map(function(id){return cardHTML(findAnime(id),0);}).join("")+'</div>';
 }
 
@@ -527,159 +541,85 @@ var audioMode="sub",audioLang="English";
 function setAudio(m){audioMode=m;document.querySelectorAll("[data-audio]").forEach(function(b){b.classList.toggle("on",b.dataset.audio===m);});if(epSel)selectEp(epSel);}
 function setLang(v){audioLang=v;if(epSel)selectEp(epSel);}
 function audioLabel(){return audioMode==="dub"?(audioLang+" dub"):(audioLang==="Japanese"?"Japanese sub":audioLang+" subtitles");}
-function ytSearch(q){return "https://www.youtube.com/results?search_query="+encodeURIComponent(q);}
-/* ---- exact-episode resolver: Play must open THE video, never a channel/search page ----
-   1) AniList streamingEpisodes exact YouTube URL for that episode
-   2) public Invidious/Piped search APIs (CORS-open), scored for official channel +
-      exact episode number + sub/dub language + full-episode length.
-   Channel links from AniList externalLinks are NEVER used as Play (that was the bug:
-   Attack on Titan Ep 2 opened the official channel page, not episode 2). */
-function ytId(url){var m=String(url||"").match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);return m?m[1]:null;}
-function dmId(url){var m=String(url||"").match(/dailymotion\.com\/(?:video|embed\/video)\/([A-Za-z0-9]+)/);return m?m[1]:null;}
-function normTxt(x){return String(x||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
-var OFFICIAL_CH=["muse asia","muse india","muse in","muse hindi dub","ani one","ani one asia","ani one india","ani one philippines","crunchyroll","crunchyroll dubs","crunchyroll collection","anime manga official","viz media","viz","toei animation","bandai namco","aniplex","aniplex usa","kadokawa","medialink","its anime","tms anime","discotek","hidive","sentai","funimation","pokemon","yu gi oh","digimon","gundaminfo","sunrise","pony canyon","avex","netflix","prime video","disney","hulu","adult swim","cartoon network","nickelodeon","hasbro","mattel","lego","sanrio","tv tokyo","nhk","gkids","shout factory","dragon ball","one piece official","naruto official","boruto","bleach official","demon slayer official","jujutsu kaisen official","chainsaw man official","spy x family official","sailor moon official","precure","doraemon","shin chan","beyblade","transformers official","power rangers official","macross","aniplus","muse malaysia","muse indonesia","muse vietnam","muse thailand","muse philippines"];
+/* ---- Crunchyroll only (rida, 2026-12-29) ----
+   Catalogue = titles AniList lists on Crunchyroll. Play = that exact episode
+   on crunchyroll.com: AniList exact Crunchyroll watch URL when known,
+   otherwise a Crunchyroll search for the exact series+season+episode+audio.
+   No other host is ever used for anime Play. */
+function isCrunchyrollLink(l){
+  if(!l)return false;
+  if(/crunchyroll/i.test(l.site||""))return true;
+  return /(^|\.)crunchyroll\.com(\/|$)/i.test(String(l.url||"").replace(/^https?:\/\//i,""));
+}
+function crunchyrollUrlOf(m){
+  var links=(m&&m.externalLinks)||[],eps=(m&&m.streamingEpisodes)||[],i;
+  for(i=0;i<links.length;i++)if(isCrunchyrollLink(links[i])&&links[i].url)return links[i].url;
+  for(i=0;i<eps.length;i++)if(isCrunchyrollLink(eps[i])&&eps[i].url)return eps[i].url;
+  return "";
+}
+function hasCrunchyroll(a){return !!(a&&(a.crunchyroll||a.crunchyrollUrl));}
+function onlyCrunchyroll(list){return (list||[]).filter(hasCrunchyroll);}
 function epNumbersIn(title){
   var t=" "+normTxt(title)+" ",nums=[],m,re=/(?:episode|ep|e)\s*0*(\d{1,4})\b/g;
   while((m=re.exec(t)))nums.push(+m[1]);
   re=/s\d{1,2}\s*e\s*0*(\d{1,4})\b/g;while((m=re.exec(t)))nums.push(+m[1]);
   return nums;
 }
-function scoreVideo(v,a,ep){
-  var title=v.title||"",nt=normTxt(title),na=normTxt(v.author||"");
-  if(!v.id||(v.source==="dailymotion"?!/^[A-Za-z0-9]{5,}$/.test(v.id):!/^[A-Za-z0-9_-]{11}$/.test(v.id)))return -999;
-  if(/\b(trailer|teaser|preview|reaction|reacts|review|explained|explains|explanation|recap|amv|clip|scene|comparison|versus|vs|manga|opening|ending|ost|song|cover|parody|abridged|fan|edit|moments|funny|breakdown|theory|news|update|release date|live action|ai|highlights|marathon|announcement)\b/.test(nt))return -999;
-  var nums=epNumbersIn(title);
-  if(ep&&nums.indexOf(ep)<0)return -999; /* exact episode or nothing */
-  function wordHits(t){var ws=normTxt(t).split(" ").filter(function(w){return w.length>2&&["the","and","season"].indexOf(w)<0;});
-    return{words:ws,hits:ws.filter(function(w){return nt.indexOf(w)>-1;}).length};}
-  var wh=wordHits(a.title);
-  if(a.altTitle){var wh2=wordHits(a.altTitle);if(wh2.words.length&&wh2.hits/wh2.words.length>=(wh.words.length?wh.hits/wh.words.length:0))wh=wh2;}
-  var words=wh.words,hits=wh.hits;
-  if(words.length&&hits<(words.length<=3?words.length:Math.ceil(words.length/2)))return -999;
-  var dur=v.duration||0;
-  if(dur&&dur<240)return -999;
-  if(dur>5400)return -999;
-  var score=hits*10;
-  if(dur>=900&&dur<=2100)score+=25;else if(dur>=480)score+=10;
-  var official=OFFICIAL_CH.some(function(c){return na===c||na.indexOf(c)>-1;})||/\bofficial\b/.test(na);
-  v.official=official;if(official)score+=60;
-  if(v.verified)score+=15;
-  var lang=audioLang.toLowerCase();
-  ["english","hindi","tamil","telugu","malayalam","japanese","bangla","indonesian","spanish"].forEach(function(L){
-    if(L!==lang&&(nt.indexOf(L+" dub")>-1||nt.indexOf(L+" dubbed")>-1))score-=90;
+function seasonNumberOf(a){
+  if(a&&a._seasonNum)return a._seasonNum;
+  var m=String((a&&a.title)||"").match(/(?:season|part|cour)\s*(\d+)/i)||String((a&&a.title)||"").match(/(\d+)(?:st|nd|rd|th)\s+season/i);
+  return m?+m[1]:1;
+}
+function crunchyrollEpisodeUrl(a,ep){
+  ep=ep||1;
+  var season=seasonNumberOf(a),i,e,nums;
+  /* 1) exact Crunchyroll watch URL AniList knows for this episode */
+  var exact=null,exactAudio=null;
+  (a.streamEps||[]).forEach(function(x){
+    if(!isCrunchyrollLink(x)||!x.url||!/crunchyroll\.com\/watch\//i.test(x.url))return;
+    nums=epNumbersIn(x.title||"");
+    if(nums.indexOf(ep)<0)return;
+    exact=x.url;
+    var t=normTxt(x.title||"");
+    if(audioMode==="dub"&&t.indexOf(audioLang.toLowerCase())>-1)exactAudio=x.url;
+    if(audioMode==="sub"&&/sub|subtitle/.test(t))exactAudio=x.url;
   });
-  if(audioMode==="dub"){
-    if(nt.indexOf(lang+" dub")>-1||nt.indexOf(lang+" dubbed")>-1)score+=35;
-    else if(/\bdub\b|\bdubbed\b/.test(nt))score+=8;
-    else if(/\bsub\b|subtitle/.test(nt))score-=25;
-  }else{
-    if(nt.indexOf("en sub")>-1||nt.indexOf("english sub")>-1||nt.indexOf(lang+" sub")>-1||/subtitle/.test(nt))score+=35;
-    else if(/\bdub\b|\bdubbed\b/.test(nt))score-=12; /* exact official dub still beats nothing */
-  }
-  if(nt.indexOf("full episode")>-1||nt.indexOf("full anime")>-1)score+=10;
-  return score;
+  if(exactAudio||exact)return exactAudio||exact;
+  /* 2) Crunchyroll search for the exact series + season + episode + audio */
+  var title=displayTitle(a.title||"");
+  var q=title+" Season "+season+" Episode "+ep+" "+(audioMode==="dub"?(audioLang+" Dub"):(audioLang==="Japanese"?"Sub":audioLang+" Sub"));
+  return "https://www.crunchyroll.com/search?q="+encodeURIComponent(q);
 }
-function fetchJSON(url,ms){
-  var ctl=("AbortController" in window)?new AbortController():null;
-  var t=ctl?setTimeout(function(){ctl.abort();},ms||9000):0;
-  return fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){if(t)clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json();});
-}
-function searchVideos(q){
-  var jobs=[
-    fetchJSON("https://yt.chocolatemoo53.com/api/v1/search?type=video&q="+encodeURIComponent(q)).then(function(j){
-      return (Array.isArray(j)?j:[]).map(function(v){return{id:v.videoId,title:v.title,author:v.author,duration:v.lengthSeconds||0,verified:!!v.authorVerified};});}),
-    fetchJSON("https://api.piped.private.coffee/search?filter=videos&q="+encodeURIComponent(q)).then(function(j){
-      return ((j&&j.items)||[]).map(function(v){return{id:ytId(v.url),title:v.title,author:v.uploaderName,duration:v.duration||0,verified:!!v.uploaderVerified};});}),
-    fetchJSON("https://pipedapi.ducks.party/search?filter=videos&q="+encodeURIComponent(q)).then(function(j){
-      return ((j&&j.items)||[]).map(function(v){return{id:ytId(v.url),title:v.title,author:v.uploaderName,duration:v.duration||0,verified:!!v.uploaderVerified};});})
-  ];
-  jobs.push(fetchJSON("https://api.dailymotion.com/videos?limit=20&fields=id,title,owner.screenname,duration,url&search="+encodeURIComponent(q)).then(function(j){
-    return ((j&&j.list)||[]).map(function(v){return{id:v.id,source:"dailymotion",title:v.title,author:v["owner.screenname"],duration:v.duration||0,verified:false};});}));
-  return Promise.all(jobs.map(function(p){return p.catch(function(){return[];});})).then(function(all){
-    var seen={},out=[];all.forEach(function(list){list.forEach(function(v){var k=(v.source||'yt')+v.id;if(v.id&&!seen[k]){seen[k]=1;out.push(v);}});});return out;});
-}
-var resolveCache={},resolvedExact={};
-function resolveExact(a,ep){
-  var key=a.id+"|"+ep+"|"+audioMode+"|"+audioLang;
-  if(resolveCache[key])return resolveCache[key];
-  try{var saved=localStorage.getItem("di-yt-"+key);if(saved){var sv=JSON.parse(saved);if(sv&&sv.id&&!/search/.test(sv.url||""))return resolveCache[key]=Promise.resolve({id:sv.id,source:sv.source,title:sv.title,author:sv.author});}}catch(e){}
-  var p=(function(){
-    /* 1. AniList knows the exact episode video */
-    var exact=null;
-    (a.streamEps||[]).forEach(function(e){
-      var nums=epNumbersIn(e.title||"");
-      var id=ytId(e.url);
-      if(id&&ep&&nums.indexOf(ep)>-1&&!/trailer|preview/i.test(e.title||""))exact={id:id,title:e.title,author:e.site||"Official YouTube",score:1000};
-      else if(e.url&&ep&&nums.indexOf(ep)>-1&&dmId(e.url)&&!/trailer|preview/i.test(e.title||""))exact={id:dmId(e.url),source:"dailymotion",title:e.title,author:e.site||"Official Dailymotion",score:900};
-    });
-    if(exact)return Promise.resolve(exact);
-    /* 2. search official channels for the exact episode */
-    var nn=(ep<10?"0":"")+ep;
-    var audioQ=audioMode==="dub"?(audioLang+" Dub"):(audioLang==="English"?"EN Sub":audioLang+" Sub");
-    var queries=[
-      a.title+" Episode "+nn+" "+audioQ+" Muse Ani-One",
-      a.title+" Episode "+ep+" "+audioLabel()+" official",
-      a.title+" EP"+nn+" "+audioQ,
-      a.title+" S1E"+nn+" "+audioQ,
-      a.title+" Episode "+ep+" "+audioQ+" Crunchyroll VIZ Toei"
-    ];
-    if(a.altTitle&&normTxt(a.altTitle)!==normTxt(a.title))queries.push(a.altTitle+" Episode "+nn+" "+audioQ+" Muse Ani-One");
-    function tryQuery(i,best){
-      if(i>=queries.length)return Promise.resolve(best&&best.official&&best.score>=70?best:null);
-      return searchVideos(queries[i]).then(function(list){
-        list.forEach(function(v){v.score=scoreVideo(v,a,ep);if(!best||v.score>best.score)best=v;});
-        if(best&&best.score>=95)return best; /* official + exact + right audio: done */
-        return tryQuery(i+1,best);
-      });
-    }
-    return tryQuery(0,null);
-  })();
-  resolveCache[key]=p.then(function(v){resolvedExact[key]=v||null;
-    if(v&&v.id){try{localStorage.setItem("di-yt-"+key,JSON.stringify({id:v.id,source:v.source||"yt",title:v.title,author:v.author}));}catch(e){}}
-    else delete resolveCache[key];
-    return v;
-  });
-  return resolveCache[key];
-}
-
-/* No search redirects ever: Dailymotion/YouTube search pages show a
-   sign-up popup (user screenshot). Play embeds the exact official
-   video in-site only; if none is free, it says so honestly. */
 function providerLinks(a,ep){
-  return '<button class="bigplay" id="bigPlay" onclick="playExact()">▶ Play'+(ep?" Episode "+ep:"")+' — '+esc(audioLabel())+'</button>'
-   +'<div class="epnote" id="playNote">Play opens the exact episode here, fullscreen — official YouTube/Dailymotion video only. No sign-up, no search pages, no choosing.</div>';
+  var url=crunchyrollEpisodeUrl(a,ep||1);
+  return '<a class="bigplay" id="bigPlay" href="'+esc(url)+'" target="_blank" rel="noopener">▶ Play'+(ep?" Episode "+ep:"")+' on Crunchyroll — '+esc(audioLabel())+'</a>'
+   +'<div class="epnote" id="playNote">Opens that episode on Crunchyroll — tap fullscreen in the Crunchyroll player. Crunchyroll may ask you to sign in or subscribe; availability varies by country.</div>';
 }
 function watchLinks(a){return providerLinks(a,0);}
-function playerFullscreen(){var el=document.getElementById("player");if(el.requestFullscreen)el.requestFullscreen().catch(function(){});}
-function closePlayer(){
-  var el=document.getElementById("player");el.classList.remove("open");
-  document.getElementById("playerBody").innerHTML="";
-  if(document.fullscreenElement)document.exitFullscreen().catch(function(){});
+/* Fullscreen: hide our overlay controls while fullscreen, show on exit,
+   and auto-hide after a few seconds even before fullscreen settles. */
+var fsHideTimer=null;
+function setFsControls(hidden){
+  ["player","playerBox"].forEach(function(id){var el=document.getElementById(id);if(el)el.classList.toggle("fs-hide",!!hidden);});
+  document.body.classList.toggle("fs-on",!!hidden);
 }
-function playExact(){
-  var a=current,ep=epSel||1,btn=document.getElementById("bigPlay");
-  if(btn){btn.disabled=true;btn.textContent="Finding exact Episode "+ep+"…";}
-  resolveExact(a,ep).then(function(v){
-    if(btn){btn.disabled=false;btn.innerHTML="▶ Play Episode "+ep+" — "+esc(audioLabel());}
-    var player=document.getElementById("player"),body=document.getElementById("playerBody");
-    document.getElementById("playerTitle").textContent=a.title+" — Episode "+ep+" · "+audioLabel()+(v&&v.author?" · "+v.author:"");
-    player.classList.add("open");
-    if(v&&v.id){
-      var isDM=v.source==="dailymotion";
-      document.getElementById("playerOpen").style.display="";
-      document.getElementById("playerOpen").href=isDM?("https://www.dailymotion.com/video/"+v.id):("https://www.youtube.com/watch?v="+v.id);
-      document.getElementById("playerOpen").textContent=isDM?"Dailymotion":"YouTube";
-      body.innerHTML='<iframe src="'+(isDM?("https://www.dailymotion.com/embed/video/"+v.id+"?autoplay=1"):("https://www.youtube-nocookie.com/embed/"+v.id+"?autoplay=1&rel=0&playsinline=1"))+'" title="'+esc(v.title||a.title)+'" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
-      playerFullscreen();
-      return;
-    }
-    /* Honest message only — never redirect to a search/sign-up page. */
-    document.getElementById("playerOpen").style.display="none";
-    body.innerHTML='<div style="padding:28px;text-align:center;max-width:560px;margin:auto"><p style="font-size:18px;margin:0 0 12px"><b>No free official Episode '+ep+' ('+esc(audioLabel())+') found right now.</b></p><p style="margin:0;opacity:.85">This episode may not be free legally in your country, or this sub/dub may not exist yet. Try the other audio option or another episode — we will not send you to a search or sign-up page.</p></div>';
-  }).catch(function(){
-    if(btn){btn.disabled=false;btn.innerHTML="▶ Play Episode "+ep+" — "+esc(audioLabel());}
-    toast("Could not check sources — try Play again.");
-  });
+function armFsAutoHide(){
+  clearTimeout(fsHideTimer);
+  fsHideTimer=setTimeout(function(){if(document.fullscreenElement)setFsControls(true);},2500);
+}
+document.addEventListener("fullscreenchange",function(){
+  if(document.fullscreenElement){setFsControls(true);armFsAutoHide();}
+  else{clearTimeout(fsHideTimer);setFsControls(false);}
+});
+document.addEventListener("webkitfullscreenchange",function(){
+  if(document.webkitFullscreenElement)setFsControls(true);else setFsControls(false);
+});
+function playerFullscreen(){var el=document.getElementById("player");if(el&&el.requestFullscreen)el.requestFullscreen().then(function(){setFsControls(true);}).catch(function(){});}
+function closePlayer(){
+  var el=document.getElementById("player");if(el)el.classList.remove("open");
+  var b=document.getElementById("playerBody");if(b)b.innerHTML="";
+  setFsControls(false);
+  if(document.fullscreenElement)document.exitFullscreen().catch(function(){});
 }
 /* ---------- episode selector: every anime, every episode ---------- */
 var epSel=0,epTitles={},epPageLoaded=0;
@@ -729,9 +669,8 @@ function selectEp(n){
   var inp=document.getElementById("epNum");if(inp)inp.value=n;
   renderEpGrid(Math.floor((n-1)/100)*100+1);
   var t=epTitles[n];
-  document.getElementById("epWatch").innerHTML='<div class="epwatchtitle"><b>'+esc(a.title)+' — Episode '+n+(t?': '+esc(t):'')+' · '+esc(audioLabel())+'</b></div>'
+  document.getElementById("epWatch").innerHTML='<div class="epwatchtitle"><b>'+esc(displayTitle(a.title))+' — Season '+seasonNumberOf(a)+' Episode '+n+(t?': '+esc(t):'')+' · '+esc(audioLabel())+'</b></div>'
    +providerLinks(a,n);
-  resolveExact(a,n); /* prefetch exact video so Play is instant + fullscreen */
 }
 function markWatchedTo(n){ensureWL();WL[current.id].watched=n;if(WL[current.id].eps&&n>=WL[current.id].eps)WL[current.id].status="Completed";else WL[current.id].status="Watching";persistWL();paintTracker();refreshCards();toast("Progress saved — Ep "+n);}
 function loadDubInfo(a){
@@ -756,7 +695,7 @@ function seasonPickHTML(seasons,currentId){
   var n=0;
   return '<div class="seasonpick"><b>Season:</b>'+seasons.map(function(s){
     if(s.format!=="MOVIE")n++;
-    var label=seasonLabel(s,n)+(s.year?" ("+s.year+")":"");
+    var label=seasonLabel(s,s._seasonNum||n)+(s.year?" ("+s.year+")":"");
     return '<button class="'+(s.anilist===currentId?"on":"")+'" title="'+esc(s.title)+'" onclick="selectSeason('+s.anilist+')">'+esc(label)+'</button>';
   }).join("")+'</div>';
 }
@@ -773,6 +712,9 @@ function loadSeasons(a){
     if(!queue.length||found.length>=14){
       var seasons=found.filter(function(x){return ["TV","TV_SHORT","ONA","MOVIE"].indexOf(x.format||"TV")>-1;})
         .sort(function(x,y){return (x.year||9999)-(y.year||9999)||x.anilist-y.anilist;});
+      var sn=0;seasons.forEach(function(x){if(x.format!=="MOVIE")sn++;x._seasonNum=sn||1;});
+      var crSeasons=seasons.filter(hasCrunchyroll);
+      if(crSeasons.length)seasons=crSeasons;
       seasons.forEach(function(x){SEASONS_BY_ID[x.anilist]=x;SEASON_CACHE[x.anilist]=seasons;});
       return seasons;
     }
@@ -862,7 +804,8 @@ function fromAniList(m){
     year:m.seasonYear||"",format:m.format||"TV",score:m.averageScore?m.averageScore/10:0,eps:m.episodes||0,
     genres:(m.genres||[]).slice(0,2).join(" · "),syn:stripHTML(m.description).slice(0,340),
     cover:m.coverImage&&(m.coverImage.extraLarge||m.coverImage.large),banner:m.bannerImage,
-    links:(m.externalLinks||[]).filter(function(l){return l.type==="STREAMING";}).slice(0,6),status:m.status||"",nextEp:m.nextAiringEpisode?m.nextAiringEpisode.episode:0,streamEps:m.streamingEpisodes||[],
+    links:(m.externalLinks||[]).filter(function(l){return l.type==="STREAMING";}).slice(0,6),
+    crunchyrollUrl:crunchyrollUrlOf(m),crunchyroll:!!crunchyrollUrlOf(m),status:m.status||"",nextEp:m.nextAiringEpisode?m.nextAiringEpisode.episode:0,streamEps:m.streamingEpisodes||[],
     relations:((m.relations&&m.relations.edges)||[]).map(function(e){var n=e.node||{};return{type:e.relationType,id:n.id,mal:n.idMal||null,title:(n.title&&(n.title.english||n.title.romaji))||"",format:n.format||"",year:n.seasonYear||"",eps:n.episodes||0};}),
     hue:(m.id*47)%360};
 }
@@ -874,26 +817,41 @@ function loadCovers(){
       var a=byId["mal"+m.idMal];if(!a)return;
       var t=(m.title&&(m.title.english||m.title.romaji))||"";
       if(!titleMatch(a.title,t)&&!titleMatch(a.title,m.title&&m.title.romaji))return;
-      var f=fromAniList(m);a.cover=f.cover;a.banner=f.banner;a.links=f.links;a.anilist=f.anilist;a.streamEps=f.streamEps;a.status=f.status;a.nextEp=f.nextEp;a.relations=f.relations;a.altTitle=f.altTitle;
+      var f=fromAniList(m);a.cover=f.cover;a.banner=f.banner;a.links=f.links;a.crunchyroll=f.crunchyroll;a.crunchyrollUrl=f.crunchyrollUrl;a.anilist=f.anilist;a.streamEps=f.streamEps;a.status=f.status;a.nextEp=f.nextEp;a.relations=f.relations;a.altTitle=f.altTitle;a.crunchyroll=f.crunchyroll;a.crunchyrollUrl=f.crunchyrollUrl;
       if(f.syn&&f.syn.length>40)a.syn=f.syn;
       if(WL[a.id]&&!WL[a.id].cover)WL[a.id].cover=f.cover;
     });
-    persistWL();refreshCards();renderHero();
-  }).catch(function(){/* offline: plain title posters stay */});
+    curatedChecked=true;
+    HERO=CURATED.filter(function(a){return a.crunchyroll;}).slice(0,5);heroI=0;
+    persistWL();refreshCards();renderHero();restartHero();
+  }).catch(function(){curatedChecked=true;renderCurated();document.getElementById("trendNote").textContent="Could not check Crunchyroll listings";});
 }
 function loadTrending(){
-  anilist("query{Page(perPage:12){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){"+FIELDS+"}}}").then(function(d){
-    TREND=d.Page.media.map(fromAniList);
-    document.getElementById("trendNote").textContent="Live from AniList";
-    renderGrid(document.getElementById("trendGrid"),TREND,true);
-  }).catch(function(){document.getElementById("trendNote").textContent="Curated picks";});
+  var found=[],page=1;
+  function step(){
+    anilist("query($p:Int){Page(page:$p,perPage:50){pageInfo{hasNextPage} media(type:ANIME,sort:TRENDING_DESC,isAdult:false){"+FIELDS+"}}}",{p:page}).then(function(d){
+      found=found.concat(onlyCrunchyroll((d.Page.media||[]).map(fromAniList)));
+      if(found.length<12&&d.Page.pageInfo&&d.Page.pageInfo.hasNextPage&&page<4){page++;step();return;}
+      TREND=dedupeSeasons(found).slice(0,12);
+      document.getElementById("trendNote").textContent="Crunchyroll · live from AniList";
+      renderGrid(document.getElementById("trendGrid"),TREND,true);
+    }).catch(function(){document.getElementById("trendNote").textContent="Could not load Crunchyroll trending";});
+  }
+  step();
 }
 function loadSeason(){
   var now=new Date(),mo=now.getMonth(),season=mo<3?"WINTER":mo<6?"SPRING":mo<9?"SUMMER":"FALL";
   var seasonLabel=season.charAt(0)+season.slice(1).toLowerCase()+" "+now.getFullYear();
-  anilist("query($s:MediaSeason,$y:Int){Page(perPage:12){media(type:ANIME,season:$s,seasonYear:$y,sort:POPULARITY_DESC,isAdult:false){"+FIELDS+"}}}",{s:season,y:now.getFullYear()}).then(function(d){
-    if(d.Page.media&&d.Page.media.length){SEASON=d.Page.media.map(fromAniList);document.getElementById("seasonTitle").textContent="This season";document.getElementById("seasonName").textContent=seasonLabel+" — fresh episodes airing now";document.getElementById("seasonNote").textContent="Live from AniList";renderGrid(document.getElementById("seasonGrid"),SEASON,false);}
-  }).catch(function(){document.getElementById("seasonNote").textContent="Curated picks";});
+  var found=[],page=1;
+  function step(){
+    anilist("query($s:MediaSeason,$y:Int,$p:Int){Page(page:$p,perPage:50){pageInfo{hasNextPage} media(type:ANIME,season:$s,seasonYear:$y,sort:POPULARITY_DESC,isAdult:false){"+FIELDS+"}}}",{s:season,y:now.getFullYear(),p:page}).then(function(d){
+      found=found.concat(onlyCrunchyroll((d.Page.media||[]).map(fromAniList)));
+      if(found.length<12&&d.Page.pageInfo&&d.Page.pageInfo.hasNextPage&&page<4){page++;step();return;}
+      if(found.length){SEASON=dedupeSeasons(found).slice(0,12);document.getElementById("seasonTitle").textContent="This season on Crunchyroll";document.getElementById("seasonName").textContent=seasonLabel+" — fresh episodes airing now";document.getElementById("seasonNote").textContent="Crunchyroll · live from AniList";renderGrid(document.getElementById("seasonGrid"),SEASON,false);}
+      else document.getElementById("seasonNote").textContent="No Crunchyroll titles this season yet";
+    }).catch(function(){document.getElementById("seasonNote").textContent="Could not load season";});
+  }
+  step();
 }
 function fetchDetail(a){
   var q=a.anilist?"query($id:Int){Media(id:$id,type:ANIME){"+FIELDS+"}}":"query($s:String){Media(search:$s,type:ANIME){"+FIELDS+"}}";
@@ -921,49 +879,55 @@ function doSearch(q){
   var links=allLinks().filter(function(l){return (l.name+" "+l.desc+" "+l.cat).toLowerCase().indexOf(ql)>-1;});
   document.getElementById("gLinksH").textContent="Hand-picked links ("+links.length+")";
   document.getElementById("gLinks").innerHTML=links.length?links.map(linkCard).join(""):'<div class="empty"><b>No hand-picked links match</b>Live results below search the whole web.</div>';
-  document.getElementById("gAnime").innerHTML='<div class="empty"><b>Searching every anime…</b>Asking AniList for \u201C'+esc(q)+'\u201D</div>';
+  document.getElementById("gAnime").innerHTML='<div class="empty"><b>Searching Crunchyroll anime…</b>Checking AniList Crunchyroll listings for \u201C'+esc(q)+'\u201D</div>';
   document.getElementById("animeMore").classList.add("hidden");
   fetchAnimeSearch(q,1,false);
   liveSearch(q,null,document.getElementById("gLive"));
 }
 function fetchAnimeSearch(q,page,append){
-  anilist("query($s:String,$p:Int){Page(page:$p,perPage:24){pageInfo{total hasNextPage} media(search:$s,type:ANIME,sort:SEARCH_MATCH,isAdult:false){"+FIELDS+"}}}",{s:q,p:page}).then(function(d){
+  anilist("query($s:String,$p:Int){Page(page:$p,perPage:50){pageInfo{total hasNextPage} media(search:$s,type:ANIME,sort:SEARCH_MATCH,isAdult:false){"+FIELDS+"}}}",{s:q,p:page}).then(function(d){
+    if(searchQ!==q)return;
     if(!append)SEARCH_SEEN={ids:{},titles:{}};
-    var list=dedupeSeasons((d.Page.media||[]).map(fromAniList),SEARCH_SEEN);
+    var list=dedupeSeasons(onlyCrunchyroll((d.Page.media||[]).map(fromAniList)),SEARCH_SEEN);
     SEARCH=append?(SEARCH||[]).concat(list):list;
-    searchTotal=d.Page.pageInfo?d.Page.pageInfo.total:SEARCH.length;
-    document.getElementById("gAnimeNote").textContent="— "+searchTotal.toLocaleString()+" anime found in the full AniList database";
+    searchPage=page;
+    var hasNext=!!(d.Page.pageInfo&&d.Page.pageInfo.hasNextPage);
+    document.getElementById("gAnimeNote").textContent="— "+SEARCH.length+" Crunchyroll title"+(SEARCH.length===1?"":"s")+" found"+(hasNext?" so far, scroll for more":"");
     renderGrid(document.getElementById("gAnime"),SEARCH,false);
-    document.getElementById("animeMore").classList.toggle("hidden",!(d.Page.pageInfo&&d.Page.pageInfo.hasNextPage));
+    if(!SEARCH.length&&!hasNext)document.getElementById("gAnime").innerHTML='<div class="empty"><b>Not on Crunchyroll</b>No Crunchyroll listing found for \u201C'+esc(q)+'\u201D in AniList data.</div>';
+    document.getElementById("animeMore").classList.toggle("hidden",!hasNext);
+    /* keep scanning AniList pages until the grid actually fills */
+    if(SEARCH.length<12&&hasNext&&page<8)fetchAnimeSearch(q,page+1,true);
   }).catch(function(){
-    if(append)return;
-    SEARCH=CURATED.filter(function(a){return a.title.toLowerCase().indexOf(q.toLowerCase())>-1||a.genres.toLowerCase().indexOf(q.toLowerCase())>-1;});
-    document.getElementById("gAnimeNote").textContent="— live database unreachable, showing essentials";
+    if(append||searchQ!==q)return;
+    SEARCH=CURATED.filter(function(a){return a.crunchyroll&&(a.title.toLowerCase().indexOf(q.toLowerCase())>-1||a.genres.toLowerCase().indexOf(q.toLowerCase())>-1);});
+    document.getElementById("gAnimeNote").textContent="— live database unreachable, showing verified Crunchyroll essentials";
     renderGrid(document.getElementById("gAnime"),SEARCH,false);
   });
 }
-function loadMoreAnime(){searchPage++;fetchAnimeSearch(searchQ,searchPage,true);}
+function loadMoreAnime(){fetchAnimeSearch(searchQ,searchPage+1,true);}
 var topLoading=false,topDone=false;
 function loadTop(){
   if(topLoading||topDone)return;topLoading=true;
   var btn=document.getElementById("topMore"),note=document.getElementById("topLoading");
   if(btn){btn.textContent="Loading…";btn.disabled=true;}
-  if(note)note.textContent="Loading more anime…";
-  anilist("query($p:Int){Page(page:$p,perPage:36){pageInfo{total hasNextPage} media(type:ANIME,sort:POPULARITY_DESC,isAdult:false){"+FIELDS+"}}}",{p:topPage+1}).then(function(d){
+  if(note)note.textContent="Loading more Crunchyroll anime…";
+  anilist("query($p:Int){Page(page:$p,perPage:50){pageInfo{total hasNextPage} media(type:ANIME,sort:POPULARITY_DESC,isAdult:false){"+FIELDS+"}}}",{p:topPage+1}).then(function(d){
     topPage++;topLoading=false;
-    var list=dedupeSeasons((d.Page.media||[]).map(fromAniList),TOP_SEEN),start=TOP.length;
+    var list=dedupeSeasons(onlyCrunchyroll((d.Page.media||[]).map(fromAniList)),TOP_SEEN),start=TOP.length;
     TOP=TOP.concat(list);
-    document.getElementById("topNote").textContent=(d.Page.pageInfo?d.Page.pageInfo.total.toLocaleString()+" anime — most famous first":"Live from AniList");
+    var hasNext=!!(d.Page.pageInfo&&d.Page.pageInfo.hasNextPage);
+    document.getElementById("topNote").textContent=TOP.length.toLocaleString()+" Crunchyroll titles found so far"+(hasNext?" — scrolling loads more (about 2,000 in total)":"");
     var grid=document.getElementById("topGrid");
     if(start===0)grid.innerHTML="";
     grid.insertAdjacentHTML("beforeend",list.map(function(a,i){return cardHTML(a,start+i+1);}).join(""));
-    topDone=!(d.Page.pageInfo&&d.Page.pageInfo.hasNextPage);
-    if(note)note.textContent=topDone?"That is every anime in the database.":"Scroll down — more anime loads by itself…";
-    if(btn){btn.disabled=topDone;btn.textContent=topDone?"That is every anime":"Load more anime";}
-    if(!list.length&&!topDone)loadTop(); /* page was all duplicate seasons — keep going */
+    topDone=!hasNext;
+    if(note)note.textContent=topDone?("That is every Crunchyroll title AniList lists — "+TOP.length.toLocaleString()+" found."):"Scroll down — more Crunchyroll anime loads by itself…";
+    if(btn){btn.disabled=topDone;btn.textContent=topDone?"That is every Crunchyroll title":"Load more Crunchyroll anime";}
+    if(list.length<12&&!topDone)loadTop(); /* page had few Crunchyroll titles / duplicate seasons — keep filling */
   }).catch(function(){
     topLoading=false;
-    if(!TOP.length){TOP=CURATED.slice();renderGrid(document.getElementById("topGrid"),TOP,true);document.getElementById("topNote").textContent="Essentials — live database unreachable";}
+    if(!TOP.length&&curatedChecked){TOP=CURATED.filter(function(a){return a.crunchyroll;});renderGrid(document.getElementById("topGrid"),TOP,true);document.getElementById("topNote").textContent=TOP.length+" verified Crunchyroll essentials — live database unreachable";}
     if(note)note.textContent="Could not load more — tap Load more to retry.";
     if(btn){btn.disabled=false;btn.textContent="Retry loading more";}
   });
@@ -1051,7 +1015,7 @@ vid.addEventListener("timeupdate",function(){
 });
 document.getElementById("speed").addEventListener("change",function(){vid.playbackRate=+this.value;});
 function pip(){if(document.pictureInPictureElement)document.exitPictureInPicture();else if(vid.requestPictureInPicture)vid.requestPictureInPicture().catch(function(){toast("PiP not available here");});}
-function fs(){var b=document.getElementById("playerBox");if(b.requestFullscreen)b.requestFullscreen().catch(function(){});}
+function fs(){var b=document.getElementById("playerBox");if(b.requestFullscreen)b.requestFullscreen().then(function(){setFsControls(true);armFsAutoHide();}).catch(function(){});}
 function loadSub(f){
   f.text().then(function(t){
     if(/\.srt$/i.test(f.name))t="WEBVTT\n\n"+t.replace(/\r+/g,"").replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,"$1.$2");
@@ -1112,7 +1076,7 @@ function catCard(c,desc,count,onclick){
 function renderTiles(){
   var tiles=CATS.slice();tiles.splice(1,0,"Anime");
   document.getElementById("tiles").innerHTML=tiles.map(function(c){
-    if(c==="Anime")return catCard("Anime","Every anime, every episode — pick season, episode, sub/dub, press Play","20,000+","go('anime')");
+    if(c==="Anime")return catCard("Anime","Crunchyroll anime — pick season, episode, sub/dub, press Play","~2,000","go('anime')");
     var m=CATMETA[c],n=allLinks().filter(function(l){return l.cat===c;}).length;
     return catCard(c,m[1],n+" links","go('"+c+"')");
   }).join("");
@@ -1156,8 +1120,8 @@ document.getElementById("catSearchForm").addEventListener("submit",function(e){e
 
 /* ---------- init ---------- */
 renderHero();restartHero();renderFilters();renderCurated();
-renderGrid(document.getElementById("trendGrid"),TREND,true);
-renderGrid(document.getElementById("seasonGrid"),SEASON,false);
+document.getElementById("trendGrid").innerHTML='<div class="empty"><b>Loading Crunchyroll trending…</b></div>';
+document.getElementById("seasonGrid").innerHTML='<div class="empty"><b>Loading this season on Crunchyroll…</b></div>';
 renderWlCount();renderContinue();
 loadCovers();loadTrending();loadSeason();loadTop();initInfinite();
 </script>
