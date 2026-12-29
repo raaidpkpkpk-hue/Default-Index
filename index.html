@@ -591,7 +591,7 @@ function searchVideos(q){
   return Promise.all(jobs.map(function(p){return p.catch(function(){return[];});})).then(function(all){
     var seen={},out=[];all.forEach(function(list){list.forEach(function(v){var k=(v.source||'yt')+v.id;if(v.id&&!seen[k]){seen[k]=1;out.push(v);}});});return out;});
 }
-var resolveCache={};
+var resolveCache={},resolvedExact={};
 function resolveExact(a,ep){
   var key=a.id+"|"+ep+"|"+audioMode+"|"+audioLang;
   if(resolveCache[key])return resolveCache[key];
@@ -627,7 +627,7 @@ function resolveExact(a,ep){
     }
     return tryQuery(0,null);
   })();
-  resolveCache[key]=p.then(function(v){
+  resolveCache[key]=p.then(function(v){resolvedExact[key]=v||null;
     if(v&&(v.id||v.url)){try{localStorage.setItem("di-yt-"+key,JSON.stringify({id:v.id,url:v.url,source:v.source||"yt",title:v.title,author:v.author}));}catch(e){}}
     else delete resolveCache[key];
     return v;
@@ -642,40 +642,50 @@ function resolveExact(a,ep){
    sub/dub vary by country (Tubi/Pluto/RetroCrush: mainly US/CA/EU;
    Bilibili/iQIYI/WeTV: mainly Asia). */
 function slugify(t){return normTxt(t).replace(/ /g,"-");}
-function fallbackSources(a,ep){
-  var q=encodeURIComponent(a.title),qe=encodeURIComponent(a.title+" Episode "+ep+" "+audioLabel());
-  var all={
-    tubi:{name:"▶ Tubi",url:"https://tubitv.com/search?q="+q,note:"Free with ads, no sign-up. Open "+a.title+", pick Episode "+ep+"."},
-    pluto:{name:"▶ Pluto TV",url:"https://pluto.tv/en/search?q="+q,note:"Free with ads, no sign-up. Open "+a.title+", pick Episode "+ep+"."},
-    bilibili:{name:"▶ Bilibili (official)",url:"https://www.bilibili.tv/en/search-result?q="+q,note:"Licensed anime, many episodes free. Pick Episode "+ep+"."},
-    dailymotion:{name:"▶ Dailymotion (official)",url:"https://www.dailymotion.com/search/"+qe+"/videos",note:"Exact Episode "+ep+" search — choose an official channel upload."},
-    retrocrush:{name:"▶ RetroCrush",url:"https://www.retrocrush.tv/find?q="+q,note:"Free classic anime, no sign-up. Pick Episode "+ep+"."},
-    plex:{name:"▶ Plex",url:"https://watch.plex.tv/show/"+slugify(a.title)+"/season/1/episode/"+ep,note:"Exact episode page if Plex carries it free in your country."},
-    iqiyi:{name:"▶ iQIYI",url:"https://www.iq.com/search?query="+q,note:"Licensed anime, free episodes in many Asian countries."},
-    wetv:{name:"▶ WeTV",url:"https://wetv.vip/en/search/"+q,note:"Licensed anime, free episodes in many Asian countries."}
-  };
-  var order=(audioMode==="dub"&&audioLang==="English")
-    ?["tubi","pluto","plex","retrocrush","bilibili","dailymotion","iqiyi","wetv"]
-    :["bilibili","dailymotion","tubi","pluto","iqiyi","wetv","retrocrush","plex"];
-  var out=order.map(function(k){return all[k];});
-  /* AniList official streaming listing for this exact title goes first */
-  (a.links||[]).forEach(function(l){
-    var site=String(l.site||"").toLowerCase();
-    if(l.url&&/tubi|pluto|bilibili|retrocrush|plex|dailymotion|iqiyi|wetv/.test(site))
-      out.unshift({name:"▶ "+l.site+" — official listing",url:l.url,note:"Official "+a.title+" page. Pick Episode "+ep+" ("+audioLabel()+")."});
-  });
-  return out;
+/* Reliability for an India viewer: licensed Asia services that actually
+   open here beat US-only catalogues (Tubi/Pluto/Plex/RetroCrush). An
+   AniList official listing for this exact title beats any generic search. */
+var SRC_RANK={bilibili:90,wetv:85,iqiyi:80,dailymotion:70,tubi:50,pluto:45,plex:40,retrocrush:35};
+function srcKey(site,url){
+  var t=(String(site||"")+" "+String(url||"")).toLowerCase();
+  if(/bilibili/.test(t))return"bilibili";
+  if(/wetv|tencent/.test(t))return"wetv";
+  if(/iqiyi|iq\.com/.test(t))return"iqiyi";
+  if(/dailymotion/.test(t))return"dailymotion";
+  if(/tubi/.test(t))return"tubi";
+  if(/pluto/.test(t))return"pluto";
+  if(/plex/.test(t))return"plex";
+  if(/retrocrush/.test(t))return"retrocrush";
+  return null;
 }
-function fallbackHTML(a,ep){
-  return '<div class="pmsg"><b>Not free on YouTube — Episode '+ep+' ('+esc(audioLabel())+') may still be free on these legal sites. No sign-up:</b>'
-   +'<div class="srcgrid">'+fallbackSources(a,ep).map(function(x){
-      return '<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.name)+'<small>'+esc(x.note)+'</small></a>';}).join("")+'</div>'
-   +'Free catalogues change by country, so if one site does not have it in India, try the next. '
-   +'Or <a href="'+esc(ytSearch(a.title+" episode "+ep+" "+audioLabel()+" Muse Ani-One official"))+'" target="_blank" rel="noopener">search the exact episode on YouTube</a>.</div>';
+function bestSource(a,ep){
+  var q=encodeURIComponent(a.title),qe=encodeURIComponent(a.title+" Episode "+ep+" "+audioLabel());
+  var cand={
+    tubi:{key:"tubi",name:"Tubi",url:"https://tubitv.com/search?q="+q},
+    pluto:{key:"pluto",name:"Pluto TV",url:"https://pluto.tv/en/search?q="+q},
+    bilibili:{key:"bilibili",name:"Bilibili TV",url:"https://www.bilibili.tv/en/search-result?q="+q},
+    dailymotion:{key:"dailymotion",name:"Dailymotion",url:"https://www.dailymotion.com/search/"+qe+"/videos"},
+    retrocrush:{key:"retrocrush",name:"RetroCrush",url:"https://www.retrocrush.tv/find?q="+q},
+    plex:{key:"plex",name:"Plex",url:"https://watch.plex.tv/show/"+slugify(a.title)+"/season/1/episode/"+ep},
+    iqiyi:{key:"iqiyi",name:"iQIYI",url:"https://www.iq.com/search?query="+q},
+    wetv:{key:"wetv",name:"WeTV",url:"https://wetv.vip/en/search/"+q}
+  };
+  Object.keys(cand).forEach(function(k){cand[k].score=SRC_RANK[k];cand[k].official=false;});
+  /* English dub with no official listing: Dailymotion official-channel
+     exact search opens in India; Tubi/Pluto catalogues do not. */
+  if(audioMode==="dub"&&audioLang==="English")cand.dailymotion.score=95;
+  (a.links||[]).forEach(function(l){
+    var k=l.url&&srcKey(l.site,l.url);
+    if(k){cand[k].url=l.url;cand[k].official=true;cand[k].score+=1000;
+      if(l.site)cand[k].name=String(l.site).replace(/\s*\(.*\)\s*/g,"");}
+  });
+  return Object.keys(cand).map(function(k){return cand[k];})
+    .sort(function(x,y){return y.score-x.score;})[0];
 }
 function providerLinks(a,ep){
+  var b=bestSource(a,ep||1);
   return '<button class="bigplay" id="bigPlay" onclick="playExact()">▶ Play'+(ep?" Episode "+ep:"")+' — '+esc(audioLabel())+'</button>'
-   +'<div class="epnote" id="playNote">YouTube official first, fullscreen here. If not free there: Tubi, Pluto, Bilibili, Dailymotion & more — legal, no sign-up.</div>';
+   +'<div class="epnote" id="playNote">Play goes straight to the exact episode — YouTube official first, else '+esc(b.name)+(b.official?" (official listing for this anime)":"")+', the most reliable free legal source for it. No sign-up, no choosing.</div>';
 }
 function watchLinks(a){return providerLinks(a,0);}
 function playerFullscreen(){var el=document.getElementById("player");if(el.requestFullscreen)el.requestFullscreen().catch(function(){});}
@@ -686,27 +696,36 @@ function closePlayer(){
 }
 function playExact(){
   var a=current,ep=epSel||1,btn=document.getElementById("bigPlay");
+  var key=a.id+"|"+ep+"|"+audioMode+"|"+audioLang;
+  var known=key in resolvedExact;
+  /* Open the tab inside the click gesture so the straight-to-source
+     jump is never popup-blocked; close it if we embed here instead. */
+  var tab=(!known||!resolvedExact[key]||(resolvedExact[key].url&&!resolvedExact[key].id))
+    ?window.open("about:blank","_blank"):null;
   if(btn){btn.disabled=true;btn.textContent="Finding exact Episode "+ep+"…";}
   resolveExact(a,ep).then(function(v){
     if(btn){btn.disabled=false;btn.innerHTML="▶ Play Episode "+ep+" — "+esc(audioLabel());}
-    var player=document.getElementById("player"),body=document.getElementById("playerBody");
-    document.getElementById("playerTitle").textContent=a.title+" — Episode "+ep+" · "+audioLabel()+(v&&v.author?" · "+v.author:"");
-    player.classList.add("open");
-    if(v&&v.url&&!v.id){
-      document.getElementById("playerOpen").href=v.url;
-      document.getElementById("playerOpen").textContent=v.author||"Watch";
-      body.innerHTML='<div class="pmsg"><b>Exact Episode '+ep+' found on '+esc(v.author||"an official free source")+'.</b><div class="srcgrid"><a href="'+esc(v.url)+'" target="_blank" rel="noopener">▶ Watch Episode '+ep+'<small>Free official source, no sign-up.</small></a></div></div>';
-    }else if(v&&v.id){
+    if(v&&v.id){
+      if(tab)tab.close();
+      var player=document.getElementById("player"),body=document.getElementById("playerBody");
       var isDM=v.source==="dailymotion";
+      document.getElementById("playerTitle").textContent=a.title+" — Episode "+ep+" · "+audioLabel()+(v.author?" · "+v.author:"");
+      player.classList.add("open");
       document.getElementById("playerOpen").href=isDM?("https://www.dailymotion.com/video/"+v.id):("https://www.youtube.com/watch?v="+v.id);
       document.getElementById("playerOpen").textContent=isDM?"Dailymotion":"YouTube";
       body.innerHTML='<iframe src="'+(isDM?("https://www.dailymotion.com/embed/video/"+v.id+"?autoplay=1"):("https://www.youtube-nocookie.com/embed/"+v.id+"?autoplay=1&rel=0&playsinline=1"))+'" title="'+esc(v.title||a.title)+'" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
       playerFullscreen();
-    }else{
-      document.getElementById("playerOpen").href=fallbackSources(a,ep)[0].url;
-      document.getElementById("playerOpen").textContent="Free sources";
-      body.innerHTML=fallbackHTML(a,ep);
+      return;
     }
+    /* No exact free video to embed: go straight to the single most
+       reliable source for this anime (official listing first). */
+    var dest=(v&&v.url)?{name:v.author||"Official source",url:v.url}:bestSource(a,ep);
+    if(tab){tab.location.href=dest.url;}
+    else if(!window.open(dest.url,"_blank")){
+      var note=document.getElementById("playNote");
+      if(note)note.innerHTML='Popup blocked — <a href="'+esc(dest.url)+'" target="_blank" rel="noopener">▶ Watch Episode '+ep+' on '+esc(dest.name)+'</a>';
+    }
+    toast("Opening Episode "+ep+" on "+dest.name+"…");
   });
 }
 /* ---------- episode selector: every anime, every episode ---------- */
