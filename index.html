@@ -491,30 +491,15 @@ function freeSources(a,ep){
   return out;
 }
 function providerLinks(a,ep){
-  var free=freeSources(a,ep),out=[];
-  out.push('<a class="bigplay" href="'+esc(free[0].url)+'" target="_blank" rel="noopener">▶ Play'+(ep?" Episode "+ep:"")+' — '+esc(audioLabel())+'<br><small style="font-size:13px;font-weight:400">Free · legal · no sign-up · '+esc(free[0].name)+'</small></a>');
-  out.push('<div class="freesrc">'+free.slice(1).map(function(f){return '<a href="'+esc(f.url)+'" target="_blank" rel="noopener">▶ '+esc(f.name)+'</a>';}).join("")+'</div>');
-  out.push('<p class="epnote">Free sources are official channels / free-with-ads services. If this exact episode is not free in your country, the official search above still shows the closest legal upload — never a pirate site.</p>');
-  return out.join("");
-}
-function signupLinks(a,ep){
-  var t=a.title,q=encodeURIComponent(t),qe=encodeURIComponent(t+(ep?" episode "+ep:"")),out=[];
-  (a.links||[]).forEach(function(l){if(!/youtube/i.test(l.site||""))out.push('<a href="'+esc(l.url)+'" target="_blank" rel="noopener">▶ '+esc(l.site)+'</a>');});
-  out.push('<a href="https://www.crunchyroll.com/search?q='+qe+'" target="_blank" rel="noopener">▶ Crunchyroll'+(ep?" Ep "+ep:"")+'</a>');
-  out.push('<a href="https://www.netflix.com/search?q='+q+'" target="_blank" rel="noopener">▶ Netflix</a>');
-  out.push('<a href="https://www.primevideo.com/search?phrase='+qe+'" target="_blank" rel="noopener">▶ Prime Video'+(ep?" Ep "+ep:"")+'</a>');
-  out.push('<a href="https://www.hidive.com/search?q='+q+'" target="_blank" rel="noopener">▶ HIDIVE</a>');
-  out.push('<a class="info" href="https://www.justwatch.com/in/search?q='+q+'" target="_blank" rel="noopener">JustWatch — all legal platforms ↗</a>');
-  if(a.mal)out.push('<a class="info" href="https://myanimelist.net/anime/'+a.mal+'" target="_blank" rel="noopener">MyAnimeList ↗</a>');
-  if(a.anilist)out.push('<a class="info" href="https://anilist.co/anime/'+a.anilist+'" target="_blank" rel="noopener">AniList ↗</a>');
-  return '<details class="morelegal"><summary>More legal platforms (these may ask you to sign up / pay)</summary><div class="watchlinks" style="margin-top:8px">'+out.join("")+'</div></details>';
+  var free=freeSources(a,ep);
+  return '<a class="bigplay" href="'+esc(free[0].url)+'" target="_blank" rel="noopener">▶ Play'+(ep?" Episode "+ep:"")+' — '+esc(audioLabel())+'</a>';
 }
 function watchLinks(a){return providerLinks(a,0);}
 /* ---------- episode selector: every anime, every episode ---------- */
 var epSel=0,epTitles={},epPageLoaded=0;
 function epTotal(a){return a.eps||(a.nextEp?a.nextEp-1:0)||(WL[a.id]&&WL[a.id].eps)||0;}
 function epBoxHTML(a){
-  var total=epTotal(a),w=WL[a.id],start=w&&w.watched?w.watched+1:1;
+  var total=epTotal(a),start=1;
   if(total&&start>total)start=total;
   var ranges="";
   if(total>100){for(var r=1;r<=total;r+=100)ranges+='<option value="'+r+'">'+r+'–'+Math.min(r+99,total)+'</option>';}
@@ -525,8 +510,7 @@ function epBoxHTML(a){
   +'<span class="epnote" id="epNote">Pick episode + sub/dub, then press the big Play button.</span></div>'
   +'<div class="audiopick"><b>Audio:</b><button data-audio="sub" class="'+(audioMode==="sub"?"on":"")+'" onclick="setAudio(\'sub\')">Sub</button><button data-audio="dub" class="'+(audioMode==="dub"?"on":"")+'" onclick="setAudio(\'dub\')">Dub</button><select aria-label="Language" onchange="setLang(this.value)">'+["English","Hindi","Japanese","Tamil","Telugu","Malayalam"].map(function(l){return '<option'+(l===audioLang?" selected":"")+'>'+l+'</option>';}).join("")+'</select></div>'
   +'<div class="epgrid" id="epGrid"></div>'
-  +'<div id="epWatch" style="margin-top:12px"></div></div>'
-  +'<div class="dubbox" id="dubBox"><b>Sub / Dub</b><span id="dubInfo">Checking available dub languages…</span><br><span style="color:#555">Choose Sub or Dub + language above, then Play searches the official free channels for exactly that version. Dub availability varies by country and title.</span></div>';
+  +'<div id="epWatch" style="margin-top:12px"></div></div>';
 }
 function renderEpGrid(from){
   var a=current,total=epTotal(a),grid=document.getElementById("epGrid");if(!grid)return;
@@ -560,8 +544,7 @@ function selectEp(n){
   renderEpGrid(Math.floor((n-1)/100)*100+1);
   var t=epTitles[n];
   document.getElementById("epWatch").innerHTML='<div class="epwatchtitle"><b>'+esc(a.title)+' — Episode '+n+(t?': '+esc(t):'')+' · '+esc(audioLabel())+'</b></div>'
-   +providerLinks(a,n)+signupLinks(a,n)
-   +'<p class="epnote"><button class="btn ghost small" onclick="markWatchedTo('+n+')">Mark watched up to Ep '+n+'</button></p>';
+   +providerLinks(a,n);
 }
 function markWatchedTo(n){ensureWL();WL[current.id].watched=n;if(WL[current.id].eps&&n>=WL[current.id].eps)WL[current.id].status="Completed";else WL[current.id].status="Watching";persistWL();paintTracker();refreshCards();toast("Progress saved — Ep "+n);}
 function loadDubInfo(a){
@@ -587,7 +570,6 @@ function openDetail(a){
   +epBoxHTML(a)
   +(a.syn?'<p>'+esc(a.syn)+'</p>':'')
   +'<button class="btn small" onclick="toggleWL(current);openDetail(current)">'+(w?" In your watchlist — tap to remove":"＋ Add to watchlist")+'</button>'
-  +'<h3 class="sub"> Watch free — no sign-up</h3>'+watchLinks(a)+signupLinks(a,0)
   +'<h3 class="sub"> Episode tracker</h3><div class="track">'
   +'<div class="step"><button onclick="bumpEp(-1)" aria-label="One episode less">−</button><span class="count" id="epCount"></span><button onclick="bumpEp(1)" aria-label="One episode more">＋</button></div>'
   +'<div class="prog"><i id="epBar"></i></div>'
@@ -599,7 +581,7 @@ function openDetail(a){
   paintTracker();
   epSel=0;epTitles={};epPageLoaded=0;
   (a.streamEps||[]).forEach(function(e,i){var m=String(e.title||"").match(/episode\s*(\d+)/i);if(m)epTitles[+m[1]]=e.title;});
-  var w0=WL[a.id];selectEp(w0&&w0.watched?w0.watched+1:1);
+  selectEp(1);
   loadDubInfo(a);
   if(!a.links||!a.eps)fetchDetail(a);
 }
