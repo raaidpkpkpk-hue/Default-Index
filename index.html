@@ -565,10 +565,9 @@ function audioLabel(){return audioMode==="dub"?(audioLang+" dub"):(audioLang==="
 /* ---- Crunchyroll only (rida, 2026-12-29) ----
    Catalogue = titles AniList lists on Crunchyroll. Play NEVER searches
    Crunchyroll with season/episode/language words (that returns no results).
-   Order: 1) AniList streamingEpisodes exact Crunchyroll /watch/ URL for
-   that episode, fetched fresh at Play/prefetch; 2) AniList Crunchyroll
-   externalLink series page (crunchyroll.com/series/...); 3) only if no
-   Crunchyroll link exists at all, title-only search (q=ONE PIECE). */
+   Order: 1) AniList streamingEpisodes exact /watch/ URL; 2) static
+   cr-episodes.json map (seriesId+season+episode+audio -> /watch/);
+   3) live beta-api attempt; 4) series page; 5) title-only search. */
 function isCrunchyrollLink(l){
   if(!l)return false;
   if(/crunchyroll/i.test(l.site||""))return true;
@@ -626,6 +625,107 @@ function crunchyrollEpisodeUrl(a,ep){
   /* 3) no Crunchyroll link at all: title ONLY, never season/episode words */
   return "https://www.crunchyroll.com/search?q="+encodeURIComponent(displayTitle(a.title||""));
 }
+/* Exact episode resolution (2026-12-29): AniList streamingEpisodes rarely
+   carries Crunchyroll /watch/ URLs, and Crunchyroll's anonymous-token
+   endpoint only allows crunchyroll.com origin (CORS), so a browser on
+   defaultindex.cc.cd cannot fetch a token directly — verified: OPTIONS
+   for our origin returns no Access-Control-Allow-Origin, while the
+   content endpoints themselves send ACAO:*. So Play resolves exact
+   episodes from cr-episodes.json, a static map generated from
+   Crunchyroll's public catalogue API (beta-api, anonymous token,
+   metadata only): seriesId -> [season, episode, guid, slug,
+   en-US guid, hi-IN guid, ta-IN guid, te-IN guid]. The live API path
+   below is still tried (once per session) for titles newer than the
+   map, in case Crunchyroll opens CORS. Fallback is the series page,
+   never a season/episode search. */
+function crunchyrollSeriesId(a){
+  var u=crunchyrollSeriesUrl(a)||a.crunchyrollUrl||"";
+  var m=String(u).match(/crunchyroll\.com\/series\/([A-Za-z0-9]+)/i);
+  return m?m[1]:"";
+}
+function crAudioLocale(){
+  if(audioMode!=="dub")return "ja-JP";
+  return {"English":"en-US","Hindi":"hi-IN","Tamil":"ta-IN","Telugu":"te-IN","Malayalam":"ml-IN","Japanese":"ja-JP"}[audioLang]||"en-US";
+}
+var CR_LOCALES=["en-US","hi-IN","ta-IN","te-IN"];
+function crWatchUrl(row,locale){
+  if(!row)return "";
+  var guid=row[2];
+  var i=CR_LOCALES.indexOf(locale);
+  if(i>-1&&row[4+i])guid=row[4+i];
+  return "https://www.crunchyroll.com/watch/"+guid+(row[3]?"/"+row[3]:"");
+}
+function crMatchRow(rows,season,ep){
+  var byEp=null,seasonRows=[];
+  for(var i=0;i<rows.length;i++){
+    if(rows[i][0]===season&&rows[i][1]>0)seasonRows.push(rows[i]);
+    if(rows[i][1]!==ep)continue;
+    if(rows[i][0]===season&&season===1)return rows[i];
+    if(!byEp)byEp=rows[i];
+  }
+  /* Crunchyroll episode_number is often absolute across seasons
+     (Attack on Titan S2E1 = episode 26), while AniList resets per
+     season — so for season>1 the Nth episode of that season wins. */
+  if(season>1&&seasonRows[ep-1])return seasonRows[ep-1];
+  for(var j=0;j<rows.length;j++)if(rows[j][0]===season&&rows[j][1]===ep)return rows[j];
+  /* One Piece etc: AniList episode numbers are absolute across arcs,
+     Crunchyroll season_number is the arc — episode number alone wins. */
+  return byEp;
+}
+var CR_MAP=null,CR_MAP_P=null;
+function loadCrMap(){
+  if(CR_MAP)return Promise.resolve(CR_MAP);
+  if(!CR_MAP_P)CR_MAP_P=fetch("cr-episodes.json").then(function(r){return r.ok?r.json():null;})
+    .then(function(j){CR_MAP=(j&&j.series)||{};return CR_MAP;})
+    .catch(function(){CR_MAP={};return CR_MAP;});
+  return CR_MAP_P;
+}
+function crCacheGet(k){try{return (JSON.parse(localStorage.getItem("di-cr-watch-v1")||"{}"))[k]||"";}catch(e){return "";}}
+function crCacheSet(k,v){try{var o=JSON.parse(localStorage.getItem("di-cr-watch-v1")||"{}");o[k]=v;localStorage.setItem("di-cr-watch-v1",JSON.stringify(o));}catch(e){}}
+var CR_API_TRIED=false;
+function crApiExact(a,ep){
+  /* Live beta-api path: anonymous token, then seasons -> episodes,
+     match season_number/episode_number, pick audio_locale version.
+     Currently CORS-blocked at the token step from this origin; kept
+     so new titles resolve if that changes. Tried once per session. */
+  var sid=crunchyrollSeriesId(a);
+  if(!sid||CR_API_TRIED)return Promise.resolve("");
+  CR_API_TRIED=true;
+  var season=seasonNumberOf(a),locale=crAudioLocale();
+  return fetch("https://beta-api.crunchyroll.com/auth/v1/token",{method:"POST",
+      headers:{"Authorization":"Basic Y3Jfd2ViOg==","Content-Type":"application/x-www-form-urlencoded"},
+      body:"grant_type=client_id"})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(t){
+      if(!t||!t.access_token)return "";
+      var h={"Authorization":"Bearer "+t.access_token};
+      return fetch("https://beta-api.crunchyroll.com/content/v2/cms/series/"+sid+"/seasons?locale=en-US",{headers:h})
+        .then(function(r){return r.ok?r.json():null;})
+        .then(function(sd){
+          var seasons=((sd&&sd.data)||[]).filter(function(x){return x.season_number===season;});
+          if(!seasons.length)seasons=(sd&&sd.data)||[];
+          var chain=Promise.resolve("");
+          seasons.slice(0,6).forEach(function(sn){
+            chain=chain.then(function(found){
+              if(found)return found;
+              return fetch("https://beta-api.crunchyroll.com/content/v2/cms/seasons/"+sn.id+"/episodes?locale=en-US",{headers:h})
+                .then(function(r){return r.ok?r.json():null;})
+                .then(function(ed){
+                  var eps=(ed&&ed.data)||[];
+                  for(var i=0;i<eps.length;i++){
+                    if(eps[i].episode_number!==ep)continue;
+                    var vers={};(eps[i].versions||[]).forEach(function(v){vers[v.audio_locale]=v.guid;});
+                    var guid=vers[locale]||vers["ja-JP"]||eps[i].id;
+                    return "https://www.crunchyroll.com/watch/"+guid+(eps[i].slug_title?"/"+eps[i].slug_title:"");
+                  }
+                  return "";
+                }).catch(function(){return "";});
+            });
+          });
+          return chain;
+        });
+    }).catch(function(){return "";});
+}
 /* Fresh AniList fetch at Play time (prefetched on episode select so the
    click still opens straight away): streamingEpisodes + externalLinks. */
 var CR_FETCH={};
@@ -633,19 +733,42 @@ function resolveCrunchyrollUrl(a,ep){
   ep=ep||1;
   var exact=exactCrunchyrollWatchUrl(a,ep);
   if(exact)return Promise.resolve(exact);
-  if(!a.anilist||typeof anilist!=="function")return Promise.resolve(crunchyrollEpisodeUrl(a,ep));
-  if(!CR_FETCH[a.anilist]){
-    CR_FETCH[a.anilist]=anilist("query($id:Int){Media(id:$id,type:ANIME){externalLinks{site url type} streamingEpisodes{title url site}}}",{id:a.anilist})
-      .then(function(d){
-        var m=d&&d.Media;if(!m)return;
-        if(m.streamingEpisodes&&m.streamingEpisodes.length)a.streamEps=m.streamingEpisodes;
-        var u=crunchyrollUrlOf(m);
-        if(u){a.crunchyrollUrl=u;a.crunchyroll=true;}
-        var cr=(m.externalLinks||[]).filter(isCrunchyrollLink);
-        if(cr.length)a.links=cr.concat((a.links||[]).filter(function(l){return !isCrunchyrollLink(l);}));
-      }).catch(function(){});
+  var sid=crunchyrollSeriesId(a),season=seasonNumberOf(a),locale=crAudioLocale();
+  var cacheKey=sid+"|"+season+"|"+ep+"|"+locale;
+  if(sid){var cached=crCacheGet(cacheKey);if(cached)return Promise.resolve(cached);}
+  var aniP=Promise.resolve();
+  if(a.anilist&&typeof anilist==="function"){
+    if(!CR_FETCH[a.anilist]){
+      CR_FETCH[a.anilist]=anilist("query($id:Int){Media(id:$id,type:ANIME){externalLinks{site url type} streamingEpisodes{title url site}}}",{id:a.anilist})
+        .then(function(d){
+          var m=d&&d.Media;if(!m)return;
+          if(m.streamingEpisodes&&m.streamingEpisodes.length)a.streamEps=m.streamingEpisodes;
+          var u=crunchyrollUrlOf(m);
+          if(u){a.crunchyrollUrl=u;a.crunchyroll=true;}
+          var cr=(m.externalLinks||[]).filter(isCrunchyrollLink);
+          if(cr.length)a.links=cr.concat((a.links||[]).filter(function(l){return !isCrunchyrollLink(l);}));
+        }).catch(function(){});
+    }
+    aniP=CR_FETCH[a.anilist];
   }
-  return CR_FETCH[a.anilist].then(function(){return crunchyrollEpisodeUrl(a,ep);});
+  return aniP.then(function(){
+    exact=exactCrunchyrollWatchUrl(a,ep);
+    if(exact)return exact;
+    sid=crunchyrollSeriesId(a);cacheKey=sid+"|"+season+"|"+ep+"|"+locale;
+    if(sid){var c2=crCacheGet(cacheKey);if(c2)return c2;}
+    if(!sid)return crunchyrollEpisodeUrl(a,ep);
+    return loadCrMap().then(function(map){
+      var rows=map[sid];
+      if(rows&&rows.length){
+        var row=crMatchRow(rows,season,ep);
+        if(row){var url=crWatchUrl(row,locale);crCacheSet(cacheKey,url);return url;}
+      }
+      return crApiExact(a,ep).then(function(url){
+        if(url){crCacheSet(cacheKey,url);return url;}
+        return crunchyrollEpisodeUrl(a,ep);
+      });
+    });
+  });
 }
 function prefetchPlay(a,ep){
   resolveCrunchyrollUrl(a,ep).then(function(url){
@@ -654,7 +777,7 @@ function prefetchPlay(a,ep){
     var n=document.getElementById("playNote");
     if(n)n.textContent=/\/watch\//.test(url)
       ?"Play opens this exact episode on Crunchyroll — tap fullscreen in their player. Crunchyroll may ask you to sign in or subscribe."
-      :"Play opens this show on Crunchyroll — pick the episode there. Crunchyroll may ask you to sign in or subscribe; availability varies by country.";
+      :"Play opens this show on Crunchyroll — this episode was not in the episode map yet, pick it there. Crunchyroll may ask you to sign in or subscribe; availability varies by country.";
   }).catch(function(){});
 }
 function providerLinks(a,ep){
