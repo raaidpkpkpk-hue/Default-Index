@@ -563,10 +563,12 @@ function setAudio(m){audioMode=m;document.querySelectorAll("[data-audio]").forEa
 function setLang(v){audioLang=v;if(epSel)selectEp(epSel);}
 function audioLabel(){return audioMode==="dub"?(audioLang+" dub"):(audioLang==="Japanese"?"Japanese sub":audioLang+" subtitles");}
 /* ---- Crunchyroll only (rida, 2026-12-29) ----
-   Catalogue = titles AniList lists on Crunchyroll. Play = that exact episode
-   on crunchyroll.com: AniList exact Crunchyroll watch URL when known,
-   otherwise a Crunchyroll search for the exact series+season+episode+audio.
-   No other host is ever used for anime Play. */
+   Catalogue = titles AniList lists on Crunchyroll. Play NEVER searches
+   Crunchyroll with season/episode/language words (that returns no results).
+   Order: 1) AniList streamingEpisodes exact Crunchyroll /watch/ URL for
+   that episode, fetched fresh at Play/prefetch; 2) AniList Crunchyroll
+   externalLink series page (crunchyroll.com/series/...); 3) only if no
+   Crunchyroll link exists at all, title-only search (q=ONE PIECE). */
 function isCrunchyrollLink(l){
   if(!l)return false;
   if(/crunchyroll/i.test(l.site||""))return true;
@@ -574,8 +576,15 @@ function isCrunchyrollLink(l){
 }
 function crunchyrollUrlOf(m){
   var links=(m&&m.externalLinks)||[],eps=(m&&m.streamingEpisodes)||[],i;
+  /* series page first — it always lands on the show, never no-results */
+  for(i=0;i<links.length;i++)if(isCrunchyrollLink(links[i])&&links[i].url&&/crunchyroll\.com\/series\//i.test(links[i].url))return links[i].url;
   for(i=0;i<links.length;i++)if(isCrunchyrollLink(links[i])&&links[i].url)return links[i].url;
   for(i=0;i<eps.length;i++)if(isCrunchyrollLink(eps[i])&&eps[i].url)return eps[i].url;
+  return "";
+}
+function crunchyrollSeriesUrl(a){
+  var cands=[a&&a.crunchyrollUrl].concat(((a&&a.links)||[]).map(function(l){return isCrunchyrollLink(l)?l.url:"";}));
+  for(var i=0;i<cands.length;i++)if(cands[i]&&/crunchyroll\.com\/series\//i.test(cands[i]))return cands[i];
   return "";
 }
 function hasCrunchyroll(a){return !!(a&&(a.crunchyroll||a.crunchyrollUrl));}
@@ -584,6 +593,8 @@ function epNumbersIn(title){
   var t=" "+normTxt(title)+" ",nums=[],m,re=/(?:episode|ep|e)\s*0*(\d{1,4})\b/g;
   while((m=re.exec(t)))nums.push(+m[1]);
   re=/s\d{1,2}\s*e\s*0*(\d{1,4})\b/g;while((m=re.exec(t)))nums.push(+m[1]);
+  /* AniList titles also look like "1 - I'm Luffy!" or "#1 ..." */
+  m=String(title||"").match(/^\s*#?\s*0*(\d{1,4})\s*[-.:]/);if(m)nums.push(+m[1]);
   return nums;
 }
 function seasonNumberOf(a){
@@ -591,30 +602,65 @@ function seasonNumberOf(a){
   var m=String((a&&a.title)||"").match(/(?:season|part|cour)\s*(\d+)/i)||String((a&&a.title)||"").match(/(\d+)(?:st|nd|rd|th)\s+season/i);
   return m?+m[1]:1;
 }
-function crunchyrollEpisodeUrl(a,ep){
-  ep=ep||1;
-  var season=seasonNumberOf(a),i,e,nums;
-  /* 1) exact Crunchyroll watch URL AniList knows for this episode */
+function exactCrunchyrollWatchUrl(a,ep){
   var exact=null,exactAudio=null;
   (a.streamEps||[]).forEach(function(x){
     if(!isCrunchyrollLink(x)||!x.url||!/crunchyroll\.com\/watch\//i.test(x.url))return;
-    nums=epNumbersIn(x.title||"");
-    if(nums.indexOf(ep)<0)return;
+    if(epNumbersIn(x.title||"").indexOf(ep)<0)return;
     exact=x.url;
     var t=normTxt(x.title||"");
     if(audioMode==="dub"&&t.indexOf(audioLang.toLowerCase())>-1)exactAudio=x.url;
     if(audioMode==="sub"&&/sub|subtitle/.test(t))exactAudio=x.url;
   });
-  if(exactAudio||exact)return exactAudio||exact;
-  /* 2) Crunchyroll search for the exact series + season + episode + audio */
-  var title=displayTitle(a.title||"");
-  var q=title+" Season "+season+" Episode "+ep+" "+(audioMode==="dub"?(audioLang+" Dub"):(audioLang==="Japanese"?"Sub":audioLang+" Sub"));
-  return "https://www.crunchyroll.com/search?q="+encodeURIComponent(q);
+  return exactAudio||exact||"";
+}
+function crunchyrollEpisodeUrl(a,ep){
+  ep=ep||1;
+  /* 1) exact episode /watch/ URL AniList knows */
+  var exact=exactCrunchyrollWatchUrl(a,ep);
+  if(exact)return exact;
+  /* 2) Crunchyroll series page — lands on the show, never no-results */
+  var series=crunchyrollSeriesUrl(a);
+  if(series)return series;
+  if(a.crunchyrollUrl&&/crunchyroll\.com\//i.test(a.crunchyrollUrl))return a.crunchyrollUrl;
+  /* 3) no Crunchyroll link at all: title ONLY, never season/episode words */
+  return "https://www.crunchyroll.com/search?q="+encodeURIComponent(displayTitle(a.title||""));
+}
+/* Fresh AniList fetch at Play time (prefetched on episode select so the
+   click still opens straight away): streamingEpisodes + externalLinks. */
+var CR_FETCH={};
+function resolveCrunchyrollUrl(a,ep){
+  ep=ep||1;
+  var exact=exactCrunchyrollWatchUrl(a,ep);
+  if(exact)return Promise.resolve(exact);
+  if(!a.anilist||typeof anilist!=="function")return Promise.resolve(crunchyrollEpisodeUrl(a,ep));
+  if(!CR_FETCH[a.anilist]){
+    CR_FETCH[a.anilist]=anilist("query($id:Int){Media(id:$id,type:ANIME){externalLinks{site url type} streamingEpisodes{title url site}}}",{id:a.anilist})
+      .then(function(d){
+        var m=d&&d.Media;if(!m)return;
+        if(m.streamingEpisodes&&m.streamingEpisodes.length)a.streamEps=m.streamingEpisodes;
+        var u=crunchyrollUrlOf(m);
+        if(u){a.crunchyrollUrl=u;a.crunchyroll=true;}
+        var cr=(m.externalLinks||[]).filter(isCrunchyrollLink);
+        if(cr.length)a.links=cr.concat((a.links||[]).filter(function(l){return !isCrunchyrollLink(l);}));
+      }).catch(function(){});
+  }
+  return CR_FETCH[a.anilist].then(function(){return crunchyrollEpisodeUrl(a,ep);});
+}
+function prefetchPlay(a,ep){
+  resolveCrunchyrollUrl(a,ep).then(function(url){
+    if(current!==a||epSel!==ep)return;
+    var b=document.getElementById("bigPlay");if(b)b.href=url;
+    var n=document.getElementById("playNote");
+    if(n)n.textContent=/\/watch\//.test(url)
+      ?"Play opens this exact episode on Crunchyroll — tap fullscreen in their player. Crunchyroll may ask you to sign in or subscribe."
+      :"Play opens this show on Crunchyroll — pick the episode there. Crunchyroll may ask you to sign in or subscribe; availability varies by country.";
+  }).catch(function(){});
 }
 function providerLinks(a,ep){
   var url=crunchyrollEpisodeUrl(a,ep||1);
   return '<a class="bigplay" id="bigPlay" href="'+esc(url)+'" target="_blank" rel="noopener">▶ Play'+(ep?" Episode "+ep:"")+' on Crunchyroll — '+esc(audioLabel())+'</a>'
-   +'<div class="epnote" id="playNote">Opens that episode on Crunchyroll — tap fullscreen in the Crunchyroll player. Crunchyroll may ask you to sign in or subscribe; availability varies by country.</div>';
+   +'<div class="epnote" id="playNote">Play opens Crunchyroll straight away — tap fullscreen in their player. Crunchyroll may ask you to sign in or subscribe; availability varies by country.</div>';
 }
 function watchLinks(a){return providerLinks(a,0);}
 /* Fullscreen: hide our overlay controls while fullscreen, show on exit,
@@ -692,6 +738,7 @@ function selectEp(n){
   var t=epTitles[n];
   document.getElementById("epWatch").innerHTML='<div class="epwatchtitle"><b>'+esc(displayTitle(a.title))+' — Season '+seasonNumberOf(a)+' Episode '+n+(t?': '+esc(t):'')+' · '+esc(audioLabel())+'</b></div>'
    +providerLinks(a,n);
+  prefetchPlay(a,n);
 }
 function markWatchedTo(n){ensureWL();WL[current.id].watched=n;if(WL[current.id].eps&&n>=WL[current.id].eps)WL[current.id].status="Completed";else WL[current.id].status="Watching";persistWL();paintTracker();refreshCards();toast("Progress saved — Ep "+n);}
 function loadDubInfo(a){
@@ -880,7 +927,7 @@ function fetchDetail(a){
   anilist(q,v).then(function(d){
     if(!d.Media)return;var f=fromAniList(d.Media);
     if(!a.anilist&&!titleMatch(a.title,f.title))return;
-    a.links=f.links;a.anilist=f.anilist;a.cover=a.cover||f.cover;a.banner=a.banner||f.banner;a.eps=a.eps||f.eps;a.status=f.status;a.nextEp=f.nextEp;a.streamEps=f.streamEps;a.relations=f.relations;a.altTitle=f.altTitle;if(f.mal)a.mal=a.mal||f.mal;
+    a.links=f.links;a.anilist=f.anilist;a.cover=a.cover||f.cover;a.banner=a.banner||f.banner;a.eps=a.eps||f.eps;a.status=f.status;a.nextEp=f.nextEp;a.streamEps=f.streamEps;a.crunchyroll=f.crunchyroll;a.crunchyrollUrl=f.crunchyrollUrl;a.relations=f.relations;a.altTitle=f.altTitle;if(f.mal)a.mal=a.mal||f.mal;
     if(f.syn&&(!a.syn||f.syn.length>a.syn.length))a.syn=f.syn;
     if(current===a&&document.getElementById("modal").classList.contains("open"))openDetail(a);
     refreshCards();
