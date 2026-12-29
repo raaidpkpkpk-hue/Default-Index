@@ -57,12 +57,17 @@ section{padding:12px 0 2px}
 .shead p{color:var(--mut);margin:0;font-size:14px}
 .shead .live{margin-left:auto;font-size:13px;color:var(--mut)}
 h3.sub{font-size:16px;margin:12px 0 6px}
-/* category index */
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));column-gap:20px}
-.tile{display:block;width:100%;text-align:left;padding:9px 0;border-bottom:1px solid #eeeeee}
-.tile b{color:#0645ad;font-size:16px;font-weight:600}
-.tile:hover b{text-decoration:underline}
-.tile small{display:block;color:#555;font-size:13.5px;margin-top:1px}
+/* category cards — Jakobe-style cards, clean human colours */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{display:block;width:100%;text-align:left;padding:0;background:#fff;border:1px solid #dddddd;border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.tile:hover{transform:translateY(-3px);border-color:#999999;box-shadow:0 8px 20px rgba(0,0,0,.10)}
+.tile .cover{position:relative;height:92px;display:grid;place-items:center}
+.tile .cover .sym{font-size:44px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+.tile .cover .count{position:absolute;top:8px;right:8px;background:#ffffff;border:1px solid rgba(0,0,0,.15);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;color:#111}
+.tile .tbody{display:block;padding:9px 11px 11px}
+.tile b{color:#111;font-size:16px;font-weight:700;display:block}
+.tile small{display:block;color:#555;font-size:13px;margin-top:2px;line-height:1.35}
+@media(max-width:640px){.tiles{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}.tile .cover{height:72px}.tile .cover .sym{font-size:34px}}
 /* link rows */
 .linkgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:36px}
 .lcard{position:relative;display:block;padding:9px 44px 9px 0;border-bottom:1px solid #eeeeee;color:#111;text-decoration:none}
@@ -1096,12 +1101,19 @@ function renderCat(cat){currentCat=cat;
   var list=allLinks().filter(function(l){return l.cat===cat;});
   document.getElementById("catGrid").innerHTML=list.map(linkCard).join("");
 }
+var CATCARD={"AI":["🤖","#e8e4f5"],"Anime":["🍥","#fde8e8"],"Movies/TV":["🎬","#e6eef7"],"Music":["🎵","#f3e8f7"],"Sports":["🏏","#e4f2e4"],"Games":["🎮","#e8e4f5"],"Streams":["📺","#fdeeda"],"News":["📰","#eceff1"],"Coding":["💻","#e2f0ec"],"Design":["🎨","#fbe8f1"],"Study":["📚","#fff3d6"],"Money":["₹","#e4f2e4"],"Health":["❤️","#fde8e8"],"Travel":["✈️","#e0f0f7"],"Food":["🍔","#fdeeda"],"Shopping":["🛍️","#f3e8f7"],"Social":["💬","#e6eef7"],"Tools":["🛠️","#eceff1"]};
+function catCard(c,desc,count,onclick){
+  var m=CATCARD[c]||["★","#f0f0f0"];
+  return '<button class="tile" onclick="'+onclick+'" aria-label="'+esc(c)+'">'
+  +'<span class="cover" style="background:'+m[1]+'"><span class="sym" aria-hidden="true">'+m[0]+'</span><span class="count">'+count+'</span></span>'
+  +'<span class="tbody"><b>'+esc(c)+'</b><small>'+esc(desc)+'</small></span></button>';
+}
 function renderTiles(){
   var tiles=CATS.slice();tiles.splice(1,0,"Anime");
   document.getElementById("tiles").innerHTML=tiles.map(function(c){
-    if(c==="Anime")return '<button class="tile" onclick="go(\'anime\')"><b>Anime</b><small>Every anime, every episode selector, legal watch links</small></button>';
+    if(c==="Anime")return catCard("Anime","Every anime, every episode — pick season, episode, sub/dub, press Play","20,000+","go('anime')");
     var m=CATMETA[c],n=allLinks().filter(function(l){return l.cat===c;}).length;
-    return '<button class="tile" onclick="go(\''+c+'\')"><b>'+c+'</b><small>'+m[1]+' · '+n+' links</small></button>';
+    return catCard(c,m[1],n+" links","go('"+c+"')");
   }).join("");
 }
 function renderFeatured(){
