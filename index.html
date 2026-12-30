@@ -274,6 +274,19 @@ nav.main button.anime-nav:hover .excl-tip,nav.main button.anime-nav:focus-visibl
 .anime-pop .pop-x:hover{background:#f3efff}
 body.fs-on .anime-pop{display:none!important}
 @media(max-width:640px){.anime-pop{right:10px;left:10px;width:auto}}
+.ad-pop{position:fixed;left:14px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:129;width:min(330px,calc(100vw - 28px));background:#fff;border:2px solid #111;border-radius:14px;box-shadow:0 16px 42px rgba(0,0,0,.28);padding:14px 38px 13px 15px;color:#111;transform:translateY(16px);opacity:0;pointer-events:none;transition:transform .25s,opacity .25s}
+.ad-pop.show{transform:none;opacity:1;pointer-events:auto}
+.ad-pop b{display:block;font-size:16px;line-height:1.25;margin:0 0 3px}
+.ad-pop p{margin:0 0 11px;font-size:13.5px;line-height:1.45;color:#333}
+.ad-pop .ad-row{display:flex;gap:8px;flex-wrap:wrap}
+.ad-pop .ad-yes{background:#111;color:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13.5px;text-decoration:none}
+.ad-pop .ad-yes:hover{background:#333}
+.ad-pop .ad-no{background:#fff;color:#111;border:1.5px solid #bbb;border-radius:999px;padding:6px 13px;font-weight:700;font-size:13.5px;cursor:pointer}
+.ad-pop .ad-no:hover{border-color:#111}
+.ad-pop .pop-x{position:absolute;top:7px;right:7px;width:28px;height:28px;border-radius:50%;color:#111;font-size:15px;font-weight:800;background:none;border:none;cursor:pointer}
+.ad-pop .pop-x:hover{background:#eee}
+body.fs-on .ad-pop{display:none!important}
+@media(max-width:640px){.ad-pop{left:10px;right:10px;width:auto}}
 .loadingnote{text-align:center;color:#555;padding:10px;font-size:14px}
 </style>
 </head>
@@ -394,6 +407,12 @@ body.fs-on .anime-pop{display:none!important}
   <b>Anime is exclusive here</b>
   <p>~2,000 Crunchyroll anime — pick season + episode + sub/dub, press Play, land on the exact episode.</p>
   <button class="pop-go" onclick="dismissAnimePop();go('anime')">▶ Watch anime</button>
+</div>
+<div class="ad-pop" id="adPop" role="dialog" aria-label="Ad blocker">
+  <button class="pop-x" onclick="dismissAdPop()" aria-label="Close">✕</button>
+  <b>Sites are full of ads</b>
+  <p>Want a free ad blocker for a better experience everywhere — including Crunchyroll? You tap Add in the official store; nothing installs automatically.</p>
+  <div class="ad-row"><a class="ad-yes" id="adYes" href="#" target="_blank" rel="noopener" onclick="dismissAdPop()">Yes, block ads</a><button class="ad-no" onclick="dismissAdPop()">No thanks</button></div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -1433,6 +1452,50 @@ document.getElementById("catSearchForm").addEventListener("submit",function(e){e
 var animePopTimer=null;
 function dismissAnimePop(){var p=document.getElementById("animePop");if(p)p.classList.remove("show");save("di_anime_exclusive_seen",1);if(animePopTimer)clearTimeout(animePopTimer);}
 (function(){if(load("di_anime_exclusive_seen",0))return;setTimeout(function(){var p=document.getElementById("animePop");if(!p)return;p.classList.add("show");animePopTimer=setTimeout(dismissAnimePop,12000);},700);})();
+
+
+/* Ad-blocker one-time popup: user controls it, Yes opens the official store for their browser.
+   ADBLOCK_SOURCES is the ONE place to change a source: swap a URL here if a better website is found. */
+var ADBLOCK_SOURCES={
+  chrome:"https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh",
+  firefox:"https://addons.mozilla.org/en-US/firefox/addon/ublock-origin",
+  edge:"https://microsoftedge.microsoft.com/addons/detail/ublock-origin-lite/cimighlppcgcoapaliogpjjdehbnofhn",
+  iosSafari:"https://apps.apple.com/us/app/adguard-ad-blocker-for-safari/id1047223162"
+};
+function adBlockStore(){
+  var ua=navigator.userAgent||"";
+  if(navigator.brave)return null; /* Brave already blocks ads */
+  if(/iPhone|iPad|iPod/.test(ua)){
+    if(/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua))return null; /* content blockers apply to Safari on iOS */
+    return ADBLOCK_SOURCES.iosSafari;
+  }
+  if(/Firefox\//.test(ua))return ADBLOCK_SOURCES.firefox;
+  if(/SamsungBrowser/.test(ua))return null;
+  if(/Edg\//.test(ua)){
+    if(/Android/.test(ua))return null;
+    return ADBLOCK_SOURCES.edge;
+  }
+  if(/Chrome\/|Chromium\/|OPR\//.test(ua)){
+    if(/Android/.test(ua))return null; /* Chrome on Android cannot install extensions */
+    return ADBLOCK_SOURCES.chrome;
+  }
+  return null; /* desktop Safari and anything unknown: no popup */
+}
+function dismissAdPop(){var p=document.getElementById("adPop");if(p)p.classList.remove("show");save("di_adblock_seen",1);}
+(function(){
+  if(load("di_adblock_seen",0))return;
+  var store=adBlockStore();if(!store)return;
+  function tryShow(){
+    if(load("di_adblock_seen",0))return;
+    var ap=document.getElementById("animePop");
+    if(ap&&ap.classList.contains("show")){setTimeout(tryShow,1000);return;} /* never stack with EXCLUSIVE popup */
+    if(!load("di_anime_exclusive_seen",0)){setTimeout(tryShow,1000);return;} /* wait until it has been seen/dismissed */
+    var p=document.getElementById("adPop");if(!p)return;
+    document.getElementById("adYes").href=store;
+    p.classList.add("show");
+  }
+  setTimeout(tryShow,2500);
+})();
 
 /* ---------- init ---------- */
 renderHero();restartHero();renderFilters();renderCurated();
